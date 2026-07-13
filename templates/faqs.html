@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MySchoolPortal - FAQs</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <div class="dashboard-container">
+
+        {% include 'sidebar.html' %}
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="topbar">
+                <h1>💬 FAQs</h1>
+                <div class="user-badge">{{ role|upper }}</div>
+            </div>
+
+            <!-- FAQs Hero Section -->
+            <div class="faqs-hero">
+                <h2>Frequently Asked Questions</h2>
+                <p>Find answers to common questions about MySchoolPortal</p>
+            </div>
+
+            <!-- FAQs List -->
+            <div class="faqs-list">
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <div class="faq-question-text">
+                            <span class="faq-number">Q1</span>
+                            <span>How do I view my results?</span>
+                        </div>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        Click on <strong>Results</strong> in the sidebar menu. You can filter your results by term and
+                        academic session using the dropdown filters at the top of the page.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <div class="faq-question-text">
+                            <span class="faq-number">Q2</span>
+                            <span>How do I check my school fees balance?</span>
+                        </div>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>School Fees</strong> in the menu. You will see an overview of your total fees,
+                        amount paid, and remaining balance. Click the <strong>Pay</strong> button to process payments via Paystack.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <div class="faq-question-text">
+                            <span class="faq-number">Q3</span>
+                            <span>How does the Computer-Based Test (CBT) work?</span>
+                        </div>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        Go to <strong>CBT</strong> in the sidebar, select a subject, and start your test. You will have limited
+                        time to answer all questions. Your score is calculated automatically upon submission.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <div class="faq-question-text">
+                            <span class="faq-number">Q4</span>
+                            <span>Can I retake a practice test?</span>
+                        </div>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        Yes! Practice tests can be attempted multiple times. Use them to prepare for your actual exams and track
+                        your progress across different attempts.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <div class="faq-question-text">
+                            <span class="faq-number">Q5</span>
+                            <span>How is my class position calculated?</span>
+                        </div>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        Your position is determined by your total score across all subjects for a specific term. Students are ranked
+                        from highest to lowest total score, with 1st position being the highest performer.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <div class="faq-question-text">
+                            <span class="faq-number">Q6</span>
+                            <span>I forgot my password. What should I do?</span>
+                        </div>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        Use the <strong>Forgot Password</strong> link on the login page. Enter your email address and you will receive
+                        a password reset link. Follow the instructions to create a new password.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <div class="faq-question-text">
+                            <span class="faq-number">Q7</span>
+                            <span>Is my data safe on MySchoolPortal?</span>
+                        </div>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        Yes! Your data is protected using industry-standard encryption and hashing. Passwords are securely encrypted,
+                        and personal information is only accessible to you and authorized administrators.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <div class="faq-question-text">
+                            <span class="faq-number">Q8</span>
+                            <span>How do I pay my school fees?</span>
+                        </div>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        Visit the <strong>School Fees</strong> page to see your outstanding balance. Click the <strong>Pay</strong> button next to any unpaid fee.
+                        You will be redirected to Paystack for secure payment processing.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <div class="faq-question-text">
+                            <span class="faq-number">Q9</span>
+                            <span>Who do I contact for technical support?</span>
+                        </div>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        For technical support, contact <strong>Jaidatech Ventures</strong> — the developers of MySchoolPortal.
+                        Reach out through our website or GitHub repository for assistance.
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleFaq(element) {
+            const answer = element.nextElementSibling;
+            const icon = element.querySelector('.faq-icon');
+            const isOpen = answer.classList.contains('open');
+
+            // Close all other FAQs
+            document.querySelectorAll('.faq-answer').forEach(a => {
+                if (a !== answer) {
+                    a.classList.remove('open');
+                }
+            });
+            document.querySelectorAll('.faq-icon').forEach(i => {
+                if (i !== icon) {
+                    i.textContent = '+';
+                }
+            });
+
+            // Toggle current FAQ
+            if (isOpen) {
+                answer.classList.remove('open');
+                icon.textContent = '+';
+            } else {
+                answer.classList.add('open');
+                icon.textContent = '−';
+            }
+        }
+    </script>
+</body>
+
+</html>

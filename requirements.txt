@@ -1,0 +1,6 @@
+flask
+flask-mail
+mysql-connector-python
+bcrypt
+requests
+gunicorn

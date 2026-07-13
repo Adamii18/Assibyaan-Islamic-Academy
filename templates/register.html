@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MySchoolPortal - Register</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <div class="auth-container">
+        <div class="auth-left">
+            <div class="logo">
+                <div class="logo-icon">
+                    <div class="hex">🎓</div>
+                </div>
+                <div class="logo-text">
+                    <span class="brand-my">My School</span>
+                    <span class="brand-school">Jaidatech</span>
+                    <span class="brand-portal">Ventues</span>
+                </div>
+            </div>
+            <h2>Join Us Today!</h2>
+            <p>Create your account and get access to results, fees, CBT and more.</p>
+        </div>
+
+        <div class="auth-right">
+            <div class="auth-card">
+                <h2>Register</h2>
+                <p class="auth-subtitle">Create your account to get started</p>
+
+                {% if error %}
+                <div class="alert alert-error">{{ error }}</div>
+                {% endif %}
+
+                <form method="POST" action="/register">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" name="full_name" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" name="email" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" name="password" id="password" placeholder="Create a password" required
+                            oninput="checkStrength(this.value)">
+                        <div class="password-strength">
+                            <div class="strength-bar" id="strength-bar"></div>
+                        </div>
+                        <small id="strength-text" style="font-size:12px; color:#7a8aaa;"></small>
+                    </div>
+                    <div class="form-group">
+                        <label>Role</label>
+                        <select name="role">
+                            <option value="student">Student</option>
+                            <option value="teacher">Teacher</option>
+                            {% if admin_allowed %}
+                            <option value="admin">Admin</option>
+                            {% endif %}
+                        </select>              
+                    </div>
+                    <button type="submit" class="btn-primary">Create Account</button>
+                </form>
+
+                <p class="auth-link">Already have an account? <a href="/login">Login Here</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function checkStrength(password) {
+            const bar = document.getElementById('strength-bar');
+            const text = document.getElementById('strength-text');
+            let strength = 0;
+
+            if (password.length >= 8) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^A-Za-z0-9]/.test(password)) strength++;
+
+            const colors = ['#cc0000', '#ff8800', '#f5c532', '#00aa44'];
+            const labels = ['Weak', 'Fair', 'Good', 'Strong'];
+            const widths = ['25%', '50%', '75%', '100%'];
+
+            if (password.length === 0) {
+                bar.style.width = '0%';
+                text.textContent = '';
+                return;
+            }
+
+            bar.style.width = widths[strength - 1] || '25%';
+            bar.style.background = colors[strength - 1] || '#cc0000';
+            text.textContent = 'Password strength: ' + (labels[strength - 1] || 'Weak');
+            text.style.color = colors[strength - 1] || '#cc0000';
+        }
+    </script>
+</body>
+
+</html>

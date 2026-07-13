@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MySchoolPortal - Teacher Dashboard</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="teacher">
+    <div class="dashboard-container">
+
+        {% include 'teacher_sidebar.html' %}
+
+        <div class="main-content">
+            <div class="topbar">
+                <h1>Welcome, {{ name }}! 👋</h1>
+                <div class="topbar-right">
+                    <div class="notif-bell" onclick="toggleNotifs(event)">
+                        🔔
+                        {% if notifications %}
+                        <span class="notif-count">{{ notifications|length }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="notif-dropdown" id="notif-dropdown" style="display:none;">
+                        <h4>🔔 Notifications</h4>
+                        {% for n in notifications %}
+                        <div class="notif-item notif-{{ n.type }}" onclick="window.location='/mark_read/{{ n.id }}'">
+                            <span>
+                                {% if n.type == 'urgent' %}🚨
+                                {% elif n.type == 'warning' %}⚠️
+                                {% else %}ℹ️
+                                {% endif %}
+                            </span>
+                            <div>
+                                <strong>{{ n.title }}</strong>
+                                <p>{{ n.message }}</p>
+                            </div>
+                        </div>
+                        {% else %}
+                        <p class="notif-empty">No new notifications</p>
+                        {% endfor %}              </div>
+                    <div class="user-badge">TEACHER</div>
+                </div>      </div>
+
+            <!-- Teacher Profile Card -->
+            <div class="teacher-profile-card">
+                <div class="teacher-avatar">👨‍🏫</div>
+                <div class="teacher-profile-info">
+                    <h2>{{ name }}</h2>
+                    <p>{{ teacher.qualification if teacher else 'Teacher' }}</p>
+                    <div class="teacher-subjects">
+                        {% if teacher %}
+                        {% for subject in teacher.subjects.split(',') %}
+                        <span class="subject-tag">{{ subject.strip() }}</span>
+                        {% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="teacher-contact">
+                    <div class="contact-detail">
+                        <span>📞</span>
+                        <p>{{ teacher.phone if teacher else 'Not set' }}</p>
+                    </div>
+                    <div class="contact-detail">
+                        <span>✉️</span>
+                        <p>{{ email }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card blue" onclick="window.location='/teacher/students'">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-info">
+                        <h3>{{ total_students }}</h3>
+                        <p>Total Students</p>
+                    </div>
+                </div>
+                <div class="stat-card gold" onclick="window.location='/teacher/results'">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-info">
+                        <h3>{{ total_results }}</h3>
+                        <p>Result Records</p>
+                    </div>
+                </div>
+                <div class="stat-card green" onclick="window.location='/teacher/profile'">
+                    <div class="stat-icon">👤</div>
+                    <div class="stat-info">
+                        <h3>Profile</h3>
+                        <p>Update your info</p>
+                    </div>
+                </div>
+                <div class="stat-card red" onclick="window.location='/blog'">
+                    <div class="stat-icon">📰</div>
+                    <div class="stat-info">
+                        <h3>Blog</h3>
+                        <p>School news</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function toggleNotifs(event) {
+            event.stopPropagation();
+            const dropdown = document.getElementById('notif-dropdown');
+            dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
+        }
+
+        document.addEventListener('click', function (e) {
+            const dropdown = document.getElementById('notif-dropdown');
+            const bell = document.querySelector('.notif-bell');
+            if (dropdown && bell && !bell.contains(e.target) && !dropdown.contains(e.target)) {
+                dropdown.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+
+</html>

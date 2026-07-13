@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MySchoolPortal - About</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <div class="dashboard-container">
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">
+                    <div class="hex">🎓</div>
+                </div>
+                <div class="logo-text">
+                    <span class="brand-my">My</span>
+                    <span class="brand-school">School</span>
+                    <span class="brand-portal">Portal</span>
+                </div>
+            </div>
+
+            <!-- Side Bar -->
+            {% include 'sidebar.html' %}S
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="topbar">
+                <h1>ℹ️ About</h1>
+                <div class="user-badge">{{ role|upper }}</div>
+            </div>
+
+            <!-- School Hero -->
+            <div class="about-hero">
+                <div class="hex about-hex">🎓</div>
+                <h2>{{ info.school_name }}</h2>
+                <p>Est. {{ info.founded_year }} · Kaduna, Nigeria 🇳🇬</p>
+            </div>
+
+            <!-- School History -->
+            <div class="about-section-card">
+                <div class="section-header">
+                    <span>📖</span>
+                    <h3>Our History</h3>
+                </div>
+                <p>{{ info.history }}</p>
+            </div>
+
+            <!-- Mission & Vision -->
+            <div class="about-grid">
+                <div class="about-card">
+                    <div class="about-icon">🎯</div>
+                    <h3>Our Mission</h3>
+                    <p>{{ info.mission }}</p>
+                </div>
+                <div class="about-card">
+                    <div class="about-icon">🔭</div>
+                    <h3>Our Vision</h3>
+                    <p>{{ info.vision }}</p>
+                </div>
+            </div>
+
+            <!-- Achievements -->
+            <div class="about-section-card">
+                <div class="section-header">
+                    <span>🏆</span>
+                    <h3>Our Achievements</h3>
+                </div>
+                <p>{{ info.achievements }}</p>
+            </div>
+
+            <!-- Principal Bio -->
+            <div class="principal-card">
+                <div class="principal-avatar">👨‍💼</div>
+                <div class="principal-info">
+                    <span class="principal-title">School Principal</span>
+                    <h3>{{ info.principal_name }}</h3>
+                    <p>{{ info.principal_bio }}</p>
+                </div>
+            </div>
+
+            <!-- Contact Info -->
+            <div class="contact-grid">
+                <div class="contact-item">
+                    <span>📍</span>
+                    <div>
+                        <label>Address</label>
+                        <p>{{ info.address }}</p>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <span>📞</span>
+                    <div>
+                        <label>Phone</label>
+                        <p>{{ info.phone }}</p>
+                    </div>

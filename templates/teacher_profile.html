@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MySchoolPortal - Teacher Profile</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="teacher">
+    <div class="dashboard-container">
+
+        {% include 'teacher_sidebar.html' %}
+
+        <div class="main-content">
+            <div class="topbar">
+                <h1>👤 My Profile</h1>
+                <div class="user-badge">TEACHER</div>
+            </div>
+
+            {% if success %}
+            <div class="alert alert-success">{{ success }}</div>
+            {% endif %}
+
+            <!-- Profile Form -->
+            <div class="admin-form-card">
+                <h3>✏️ Update My Profile</h3>
+                <form method="POST" action="/teacher/profile">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" name="full_name" value="{{ name }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input type="text" name="phone" value="{{ teacher.phone if teacher else '' }}"
+                                placeholder="e.g 08012345678">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Subjects Teaching</label>
+                        <input type="text" name="subjects" value="{{ teacher.subjects if teacher else '' }}"
+                            placeholder="e.g Mathematics, Basic Science, Computer Science">
+                    </div>
+                    <div class="form-group">
+                        <label>Qualification</label>
+                        <input type="text" name="qualification" value="{{ teacher.qualification if teacher else '' }}"
+                            placeholder="e.g B.Sc Mathematics, University of Abuja">
+                    </div>
+                    <button type="submit" class="btn-primary">
+                        💾 Save Profile
+                    </button>
+                </form>
+            </div>
+
+            <!-- Profile Display -->
+            <div class="teacher-profile-card">
+                <div class="teacher-avatar">👨‍🏫</div>
+                <div class="teacher-profile-info">
+                    <h2>{{ name }}</h2>
+                    <p>{{ teacher.qualification if teacher else 'No qualification set' }}</p>
+                    <div class="teacher-subjects">
+                        {% if teacher and teacher.subjects %}
+                        {% for subject in teacher.subjects.split(',') %}
+                        <span class="subject-tag">{{ subject.strip() }}</span>
+                        {% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="teacher-contact">
+                    <div class="contact-detail">
+                        <span>📞</span>
+                        <p>{{ teacher.phone if teacher else 'Not set' }}</p>
+                    </div>
+                    <div class="contact-detail">
+                        <span>✉️</span>
+                        <p>{{ email }}</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</body>
+
+</html>

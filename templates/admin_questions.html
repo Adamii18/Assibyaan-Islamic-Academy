@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MySchoolPortal - Manage Questions</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="admin">
+    <div class="dashboard-container">
+        {% include 'admin_sidebar.html' %}
+        <div class="main-content">
+            <div class="topbar">
+                <h1>❓ Manage Questions</h1>
+                <div class="user-badge">ADMIN</div>
+            </div>
+            <div class="admin-form-card">
+                <h3>➕ Add Question</h3>
+                {% if success %}<div class="alert alert-success">{{ success }}</div>{% endif %}
+                <form method="POST" action="/admin/questions">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Subject</label>
+                            <input type="text" name="subject" placeholder="e.g Mathematics" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Term</label>
+                            <select name="term" required>
+                                <option value="1st">1st Term</option>
+                                <option value="2nd">2nd Term</option>
+                                <option value="3rd">3rd Term</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Session</label>
+                            <input type="text" name="session" placeholder="e.g 2024/2025" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Question</label>
+                        <input type="text" name="question" placeholder="Enter question" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Option A</label>
+                            <input type="text" name="option_a" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Option B</label>
+                            <input type="text" name="option_b" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Option C</label>
+                            <input type="text" name="option_c" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Option D</label>
+                            <input type="text" name="option_d" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Correct Answer</label>
+                        <select name="correct_answer" required>
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="D">D</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-primary">Add Question</button>
+                </form>
+            </div>
+            <div class="table-card">
+                <h3 style="margin-bottom:16px; font-family:'Playfair Display',serif;">All Questions</h3>
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Question</th>
+                            <th>Answer</th>
+                            <th>Term</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for q in questions %}
+                        <tr>
+                            <td>{{ q.subject }}</td>
+                            <td>{{ q.question[:60] }}...</td>
+                            <td><span class="grade-badge grade-A">{{ q.correct_answer }}</span></td>
+                            <td>{{ q.term }}</td>
+                            <td>
+                                <a href="/admin/questions/delete/{{ q.id }}"
+                                    onclick="return confirm('Delete this question?')" class="btn-delete">🗑️</a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="no-data">No questions found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

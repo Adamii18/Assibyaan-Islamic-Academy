@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MySchoolPortal - Manage Students</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="admin">
+    <div class="dashboard-container">
+        {% include 'admin_sidebar.html' %}
+        <div class="main-content">
+            <div class="topbar">
+                <h1>👥 Manage All Members</h1>
+                <div class="user-badge">ADMIN</div>
+            </div>
+            <div class="admin-form-card">
+                <h3>➕ Add New Member</h3>
+                {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+                {% if success %}<div class="alert alert-success">{{ success }}</div>{% endif %}
+                <form method="POST" action="/admin/students" enctype="multipart/form-data">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" name="full_name" placeholder="Enter full name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email Address</label>
+                            <input type="email" name="email" placeholder="Enter email" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" name="password" placeholder="Set password" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Role</label>
+                            <select name="role">
+                                <option value="student">Student</option>
+                                <option value="teacher">Teacher</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Class</label>
+                            <select name="class">
+                                <option value="JSS1">JSS 1</option>
+                                <option value="JSS2">JSS 2</option>
+                                <option value="JSS3">JSS 3</option>
+                                <option value="SS1">SS 1</option>
+                                <option value="SS2">SS 2</option>
+                                <option value="SS3">SS 3</option>
+                                <option value="teacher">Teacher</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Passport Photo</label>
+                        <input type="file" name="passport" accept="image/*">
+                    </div>
+                    <button type="submit" class="btn-primary">Add Member</button>
+                </form>
+            </div>
+            <div class="table-card">
+                <h3 style="margin-bottom: 16px; font-family: 'Playfair Display', serif;">All Members</h3>
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th>Photo</th>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Joined</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td>
+                                <img src="{{ url_for('static', filename='uploads/' + student.passport) }}"
+                                    onerror="this.src='https://ui-avatars.com/api/?name={{ student.full_name }}&background=1a7a3e&color=fff'"
+                                    style="width:40px;height:40px;border-radius:50%;object-fit:cover;">
+                            </td>
+                            <td>{{ student.full_name }}</td>
+                            <td>{{ student.email }}</td>
+                            <td><span class="role-badge role-{{ student.role }}">{{ student.role|upper }}</span></td>
+                            <td>{{ student.created_at.strftime('%d %b %Y') }}</td>
+                            <td>
+                                <a href="/admin/students/delete/{{ student.id }}"
+                                    onclick="return confirm('Delete this student?')" class="btn-delete">🗑️ Delete</a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="no-data">No students found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

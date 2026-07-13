@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MySchoolPortal - View Blog</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="admin">
+    <div class="dashboard-container">
+        {% include 'admin_sidebar.html' %}
+        <div class="main-content">
+            <div class="topbar">
+                <h1>👁️ View Blog</h1>
+                <div class="user-badge">ADMIN</div>
+            </div>
+
+            <!-- Category Filter -->
+            <div class="filter-bar" style="margin-bottom:24px;">
+                <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                    <a href="/admin/blog/view"
+                        class="category-btn {% if not active_category %}active{% endif %}">All</a>
+                    <a href="/admin/blog/view?category=Announcement"
+                        class="category-btn {% if active_category == 'Announcement' %}active{% endif %}">📢
+                        Announcements</a>
+                    <a href="/admin/blog/view?category=Examination"
+                        class="category-btn {% if active_category == 'Examination' %}active{% endif %}">📝
+                        Examination</a>
+                    <a href="/admin/blog/view?category=Fees"
+                        class="category-btn {% if active_category == 'Fees' %}active{% endif %}">💰 Fees</a>
+                    <a href="/admin/blog/view?category=Events"
+                        class="category-btn {% if active_category == 'Events' %}active{% endif %}">🎉 Events</a>
+                    <a href="/admin/blog/view?category=News"
+                        class="category-btn {% if active_category == 'News' %}active{% endif %}">📰 News</a>
+                </div>
+            </div>
+
+            <!-- Blog Posts -->
+            <div class="blog-grid">
+                {% for post in posts %}
+                <div class="blog-card">
+                    <div class="blog-category-tag">{{ post.category }}</div>
+                    <h3>{{ post.title }}</h3>
+                    <p>{{ post.content[:150] }}...</p>
+                    <div class="blog-footer">
+                        <span class="blog-author">✍️ {{ post.author }}</span>
+                        <span class="blog-date">📅 {{ post.created_at.strftime('%d %b %Y') }}</span>
+                    </div>
+                    <button class="btn-read-more" onclick="openPost({{ post.id }})">Read More</button>
+                </div>
+                {% else %}
+                <div class="no-data" style="grid-column:span 2; text-align:center; padding:60px;">
+                    No blog posts found.
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Post Modal -->
+    <div class="modal-overlay" id="modal" style="display:none;" onclick="closeModal()">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <div class="modal-category" id="modal-category"></div>
+            <h2 id="modal-title"></h2>
+            <div class="modal-meta">
+                <span id="modal-author"></span>
+                <span id="modal-date"></span>
+            </div>
+            <p id="modal-content"></p>
+        </div>
+    </div>
+
+    <script>
+        const posts = {{ posts| tojson }};
+        function openPost(id) {
+            const post = posts.find(p => p.id === id);
+            if (!post) return;
+            document.getElementById('modal-category').textContent = post.category;
+            document.getElementById('modal-title').textContent = post.title;
+            document.getElementById('modal-author').textContent = '✍️ ' + post.author;
+            document.getElementById('modal-date').textContent = '📅 ' + post.created_at;
+            document.getElementById('modal-content').textContent = post.content;
+            document.getElementById('modal').style.display = 'flex';
+        }
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+    </script>
+</body>
+
+</html>

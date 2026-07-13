@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MySchoolPortal - Student Results</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="teacher">
+    <div class="dashboard-container">
+
+        {% include 'teacher_sidebar.html' %}
+
+        <div class="main-content">
+            <div class="topbar">
+                <h1>📊 Student Results</h1>
+                <div class="user-badge">TEACHER</div>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="filter-bar">
+                <form method="GET" action="/teacher/results">
+                    <select name="class_filter">
+                        <option value="">All Classes</option>
+                        <option value="JSS1" {% if class_filter=='JSS1' %}selected{% endif %}>JSS 1</option>
+                        <option value="JSS2" {% if class_filter=='JSS2' %}selected{% endif %}>JSS 2</option>
+                        <option value="JSS3" {% if class_filter=='JSS3' %}selected{% endif %}>JSS 3</option>
+                        <option value="SS1" {% if class_filter=='SS1' %}selected{% endif %}>SS 1</option>
+                        <option value="SS2" {% if class_filter=='SS2' %}selected{% endif %}>SS 2</option>
+                        <option value="SS3" {% if class_filter=='SS3' %}selected{% endif %}>SS 3</option>
+                    </select>
+                    <select name="student_id">
+                        <option value="">All Students</option>
+                        {% for student in students %}
+                        <option value="{{ student.id }}" {% if selected_student==student.id %}selected{% endif %}>
+                            {{ student.full_name }} ({{ student.class }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <select name="term">
+                        <option value="1st" {% if term=='1st' %}selected{% endif %}>1st Term</option>
+                        <option value="2nd" {% if term=='2nd' %}selected{% endif %}>2nd Term</option>
+                        <option value="3rd" {% if term=='3rd' %}selected{% endif %}>3rd Term</option>
+                    </select>
+                    <select name="session">
+                        <option value="2024/2025">2024/2025</option>
+                        <option value="2025/2026">2025/2026</option>
+                    </select>
+                    <button type="submit" class="btn-filter">Filter</button>
+                </form>      </div>
+
+            <!-- Results Table -->
+            <div class="table-card">
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Subject</th>
+                            <th>CA</th>
+                            <th>Test</th>
+                            <th>Exam</th>
+                            <th>Total</th>
+                            <th>Grade</th>
+                            <th>Comment</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in results %}
+                        <tr>
+                            <td>{{ r.full_name }}</td>
+                            <td>{{ r.subject }}</td>
+                            <td>{{ r.ca_score }}</td>
+                            <td>{{ r.test_score }}</td>
+                            <td>{{ r.exam_score }}</td>
+                            <td><strong>{{ r.total_score }}</strong></td>
+                            <td><span class="grade-badge grade-{{ r.grade }}">{{ r.grade }}</span></td>
+                            <td>{{ r.teacher_comment or 'No comment' }}</td>
+                            <td>
+                                <button class="btn-view"
+                                    onclick="openComment({{ r.id }}, '{{ r.teacher_comment or '' }}')">
+                                    ✏️ Comment
+                                </button>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="9" class="no-data">No results found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comment Modal -->
+    <div class="modal-overlay" id="comment-modal" style="display:none;">
+        <div class="modal-card" style="max-width:480px;">
+            <button class="modal-close" onclick="closeComment()">✕</button>
+            <h2 style="font-family:'Playfair Display',serif; margin-bottom:20px;">
+                ✏️ Add Teacher Comment
+            </h2>
+            <form method="POST" action="/teacher/comment">
+                <input type="hidden" name="result_id" id="result-id">
+                <div class="form-group">
+                    <label>Teacher Comment</label>
+                    <textarea name="teacher_comment" id="comment-text" rows="4"
+                        placeholder="Write your comment about this student's performance..." style="width:100%; padding:14px; border:2px solid #e8eef8;
+                               border-radius:12px; font-family:'Outfit',sans-serif;
+                               font-size:14px; resize:vertical;"></textarea>
+                </div>
+                <button type="submit" class="btn-primary">💾 Save Comment</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openComment(id, comment) {
+            document.getElementById('result-id').value = id;
+            document.getElementById('comment-text').value = comment;
+            document.getElementById('comment-modal').style.display = 'flex';
+        }
+
+        function closeComment() {
+            document.getElementById('comment-modal').style.display = 'none';
+        }
+    </script>
+</body>
+
+</html>

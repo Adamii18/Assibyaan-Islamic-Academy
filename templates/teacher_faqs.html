@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MySchoolPortal - FAQs</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="teacher">
+    <div class="dashboard-container">
+        {% include 'teacher_sidebar.html' %}
+        <div class="main-content">
+            <div class="topbar">
+                <h1>💬 FAQs</h1>
+                <div class="user-badge">TEACHER</div>
+            </div>
+            <div class="faqs-hero">
+                <h2>Frequently Asked Questions</h2>
+                <p>Find answers to the most common questions about MySchoolPortal.</p>
+            </div>
+            <div class="faqs-list">
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>How do I add scores for my students?</span>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        Click on <strong>Add Scores</strong> in the sidebar. Select the student, subject, and enter the
+                        CA, Test, and Exam scores. The system will automatically calculate the total and grade.
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>How do I add comments on a student's result?</span>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        Go to <strong>Results</strong> in the sidebar, find the student's result and click the
+                        <strong>Comment</strong> button to add your teacher comment.
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>How do I update my profile and contact details?</span>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        Click on <strong>My Profile</strong> in the sidebar. You can update your phone number, subjects
+                        you teach, and your qualification. Parents and students will be able to see your contact
+                        details.
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>Can I view all students results?</span>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        Yes! Click on <strong>Results</strong> in the sidebar. You can filter by student, term, and
+                        session to view any student's results.
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>Who do I contact for technical support?</span>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        For technical support contact <strong>Jaidatech Ventures</strong> — the developers of
+                        MySchoolPortal. You can reach us on Fiverr or GitHub.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        function toggleFaq(element) {
+            const answer = element.nextElementSibling;
+            const icon = element.querySelector('.faq-icon');
+            const isOpen = answer.classList.contains('open');
+            document.querySelectorAll('.faq-answer').forEach(a => a.classList.remove('open'));
+            document.querySelectorAll('.faq-icon').forEach(i => i.textContent = '+');
+            if (!isOpen) {
+                answer.classList.add('open');
+                icon.textContent = '−';
+            }
+        }
+    </script>
+</body>
+
+</html>

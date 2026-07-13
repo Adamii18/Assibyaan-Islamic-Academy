@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MySchoolPortal - Add Scores</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="teacher">
+    <div class="dashboard-container">
+        {% include 'teacher_sidebar.html' %}
+        <div class="main-content">
+            <div class="topbar">
+                <h1>✏️ Add Student Scores</h1>
+                <div class="user-badge">TEACHER</div>
+            </div>
+
+            <div class="admin-form-card">
+                <h3>➕ Enter Student Scores</h3>
+                {% if success %}
+                <div class="alert alert-success">{{ success }}</div>
+                {% endif %}
+                {% if error %}
+                <div class="alert alert-error">{{ error }}</div>
+                {% endif %}
+                <form method="POST" action="/teacher/scores">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Filter by Class</label>
+                            <select name="class_filter" onchange="this.form.submit()">
+                                <option value="">All Classes</option>
+                                <option value="JSS1" {% if class_filter=='JSS1' %}selected{% endif %}>JSS 1</option>
+                                <option value="JSS2" {% if class_filter=='JSS2' %}selected{% endif %}>JSS 2</option>
+                                <option value="JSS3" {% if class_filter=='JSS3' %}selected{% endif %}>JSS 3</option>
+                                <option value="SS1" {% if class_filter=='SS1' %}selected{% endif %}>SS 1</option>
+                                <option value="SS2" {% if class_filter=='SS2' %}selected{% endif %}>SS 2</option>
+                                <option value="SS3" {% if class_filter=='SS3' %}selected{% endif %}>SS 3</option>
+                            </select>
+                        </div>              </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Student</label>
+                            <select name="student_id" required>
+                                <option value="">Select Student</option>
+                                {% for student in students %}
+                                <option value="{{ student.id }}">{{ student.full_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Subject</label>
+                            <input type="text" name="subject" placeholder="e.g Mathematics" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>CA Score (Max 20)</label>
+                            <input type="number" name="ca_score" min="0" max="20" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Test Score (Max 20)</label>
+                            <input type="number" name="test_score" min="0" max="20" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Exam Score (Max 60)</label>
+                            <input type="number" name="exam_score" min="0" max="60" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Term</label>
+                            <select name="term" required>
+                                <option value="1st">1st Term</option>
+                                <option value="2nd">2nd Term</option>
+                                <option value="3rd">3rd Term</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Session</label>
+                            <input type="text" name="session" placeholder="e.g 2024/2025" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Teacher Comment</label>
+                        <input type="text" name="teacher_comment" placeholder="Optional comment on student performance">
+                    </div>
+                    <button type="submit" class="btn-primary">
+                        💾 Save Scores
+                    </button>
+                </form>
+            </div>
+
+            <!-- Recent Scores -->
+            <div class="table-card">
+                <h3 style="margin-bottom:16px; font-family:'Playfair Display',serif;">
+                    Recently Added Scores
+                </h3>
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Subject</th>
+                            <th>CA</th>
+                            <th>Test</th>
+                            <th>Exam</th>
+                            <th>Total</th>
+                            <th>Grade</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in recent %}
+                        <tr>
+                            <td>{{ r.full_name }}</td>
+                            <td>{{ r.subject }}</td>
+                            <td>{{ r.ca_score }}</td>
+                            <td>{{ r.test_score }}</td>
+                            <td>{{ r.exam_score }}</td>
+                            <td><strong>{{ r.total_score }}</strong></td>
+                            <td>
+                                <span class="grade-badge grade-{{ r.grade }}">
+                                    {{ r.grade }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="no-data">No scores added yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

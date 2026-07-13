@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MySchoolPortal - Dashboard</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <div class="dashboard-container">
+
+        <!-- Sidebar -->
+        {% include 'sidebar.html' %}
+
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="topbar">
+                <h1>Welcome, {{ name }}! 👋</h1>
+                <div class="topbar-right">
+                    <!-- Notification Bell -->
+                    <div class="notif-bell" onclick="toggleNotifs(event)">
+                        🔔
+                        {% if notifications %}
+                        <span class="notif-count">{{ notifications|length }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="notif-dropdown" id="notif-dropdown" style="display:none;">
+                        <h4>🔔 Notifications</h4>
+                        {% for n in notifications %}
+                        <div class="notif-item notif-{{ n.type }}" onclick="window.location='/mark_read/{{ n.id }}'">
+                            <span>
+                                {% if n.type == 'urgent' %}🚨
+                                {% elif n.type == 'warning' %}⚠️
+                                {% else %}ℹ️
+                                {% endif %}
+                            </span>
+                            <div>
+                                <strong>{{ n.title }}</strong>
+                                <p>{{ n.message }}</p>
+                            </div>
+                        </div>
+                        {% else %}
+                        <p class="notif-empty">No new notifications</p>
+                        {% endfor %}              </div>
+                    <div class="user-badge">{{ role|upper }}</div>
+                </div>
+            </div>
+            
+            {% if role == 'admin' %}
+            <div class="role-alert">
+                ⚙️ You are logged in as Admin —
+                <a href="/admin">Go to Admin Panel</a>
+            </div> {% endif %}
+        
+            {% if role == 'admin' %}
+            <div class="role-alert">
+                ⚙️ You are logged in as Admin —
+                <a href="/admin">Go to Admin Panel</a>
+            </div>
+            {% endif %}
+        
+            <div class="stats-grid">
+                <div class="stat-card blue" onclick="window.location='/results'">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-info">
+                        <h3>Results</h3>
+                        <p>View your academic results</p>
+                    </div>
+                </div>
+                <div class="stat-card gold" onclick="window.location='/fees'">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-info">
+                        <h3>School Fees</h3>
+                        <p>Check payment status</p>
+                    </div>
+                </div>
+                <div class="stat-card green" onclick="window.location='/cbt'">
+                    <div class="stat-icon">📝</div>
+                    <div class="stat-info">
+                        <h3>CBT</h3>
+                        <p>Take online tests</p>
+                    </div>
+                </div>
+                <div class="stat-card red" onclick="window.location='/blog'">
+                    <div class="stat-icon">📰</div>
+                    <div class="stat-info">
+                        <h3>School Blog</h3>
+                        <p>Latest school news</p>
+                    </div>
+                </div>
+            </div>  </div>
+
+            <script>
+                function toggleNotifs(event) {
+                    event.stopPropagation();
+                    const dropdown = document.getElementById('notif-dropdown');
+                    dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
+                }
+
+                document.addEventListener('click', function (e) {
+                    const dropdown = document.getElementById('notif-dropdown');
+                    const bell = document.querySelector('.notif-bell');
+                    if (dropdown && bell && !bell.contains(e.target) && !dropdown.contains(e.target)) {
+                        dropdown.style.display = 'none';
+                    }
+                });
+                   </script>
+</body>
+
+</html>  

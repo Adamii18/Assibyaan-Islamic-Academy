@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MySchoolPortal - School Fees</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <div class="dashboard-container">
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">
+                    <div class="hex">🎓</div>
+                </div>
+                <div class="logo-text">
+                    <span class="brand-my">My</span>
+                    <span class="brand-school">School</span>
+                    <span class="brand-portal">Portal</span>
+                </div>
+            </div>
+
+            <!-- Side Bar -->
+            {% include 'sidebar.html' %}
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="topbar">
+                <h1>💰 School Fees</h1>
+                <div class="user-badge">{{ role|upper }}</div>
+            </div>
+
+            <!-- Fees Overview -->
+            <div class="fees-overview">
+                <div class="fee-overview-card total">
+                    <span>Total Fees</span>
+                    <strong>₦{{ total_amount|int }}</strong>
+                </div>
+                <div class="fee-overview-card paid">
+                    <span>Amount Paid</span>
+                    <strong>₦{{ total_paid|int }}</strong>
+                </div>
+                <div class="fee-overview-card balance">
+                    <span>Balance</span>
+                    <strong>₦{{ total_balance|int }}</strong>
+                </div>
+            </div>
+
+            <!-- Fees Table -->
+            <div class="table-card">
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th>Term</th>
+                            <th>Session</th>
+                            <th>Amount</th>
+                            <th>Amount Paid</th>
+                            <th>Balance</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                            <th>Payment</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for fee in fees %}
+                        <tr>
+                            <td>{{ fee.term }} Term</td>
+                            <td>{{ fee.session }}</td>
+                            <td>₦{{ fee.amount|int }}</td>
+                            <td>₦{{ fee.amount_paid|int }}</td>
+                            <td>₦{{ (fee.amount - fee.amount_paid)|int }}</td>
+                            <td>{{ fee.due_date }}</td>
+                            <td>
+                                <span class="status-badge status-{{ fee.status }}">
+                                    {{ fee.status|upper }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if fee.status != 'paid' %}
+                                <a href="/pay/{{ fee.id }}" class="btn-pay-small">💳 Pay Now</a>
+                                {% else %}
+                                <span style="color:#00aa44; font-size:13px;">✅ Completed</span>
+                                {% endif %}                       </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="no-data">No fee records found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</body>
+
+</html>

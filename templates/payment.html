@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MySchoolPortal - Pay Fees</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://js.paystack.co/v1/inline.js"></script>
+</head>
+
+<body>
+    <div class="dashboard-container">
+        {% include 'sidebar.html' %}
+        <div class="main-content">
+            <div class="topbar">
+                <h1>💳 Pay School Fees</h1>
+                <div class="user-badge">{{ role|upper }}</div>
+            </div>
+
+            <!-- Payment Summary -->
+            <div class="payment-summary">
+                <div class="payment-hero">
+                    <h2>{{ fee.term }} Term Payment</h2>
+                    <p>Session: {{ fee.session }}</p>
+                </div>
+                <div class="payment-details">
+                    <div class="payment-row">
+                        <span>Total Fees</span>
+                        <strong>₦{{ fee.amount|int }}</strong>
+                    </div>
+                    <div class="payment-row">
+                        <span>Amount Paid</span>
+                        <strong class="text-green">₦{{ fee.amount_paid|int }}</strong>
+                    </div>
+                    <div class="payment-row total-row">
+                        <span>Balance Due</span>
+                        <strong class="text-red">₦{{ balance|int }}</strong>
+                    </div>
+                </div>
+
+                {% if balance > 0 %}
+                <div class="payment-form">
+                    <div class="form-group">
+                        <label>Amount to Pay (₦)</label>
+                        <input type="number" id="pay-amount" value="{{ balance|int }}" max="{{ balance|int }}" min="100"
+                            placeholder="Enter amount">
+                    </div>
+                    <button class="btn-pay" onclick="payNow()">
+                        💳 Pay Now with Paystack
+                    </button>
+                </div>
+                {% else %}
+                <div class="payment-complete">
+                    <span>✅</span>
+                    <h3>Fees Fully Paid!</h3>
+                    <p>Your fees for this term are complete.</p>
+                </div>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function payNow() {
+            const amount = document.getElementById('pay-amount').value;
+            if (!amount || amount < 100) {
+                alert('Please enter a valid amount!');
+                return;
+            }
+
+            const handler = PaystackPop.setup({
+                key: '{{ public_key }}',
+                email: '{{ email }}',
+                amount: amount * 100, // Paystack uses kobo
+                currency: 'NGN',
+                ref: 'MSP_' + Math.floor(Math.random() * 1000000000),
+                metadata: {
+                    fee_id: '{{ fee.id }}',
+                    student_name: '{{ name }}'
+                },
+                callback: function (response) {
+                    // Verify payment on server
+                    window.location.href = '/verify_payment?reference=' + response.reference + '&fee_id={{ fee.id }}&amount=' + amount;
+                },
+                onClose: function () {
+                    alert('Payment window closed.');
+                }
+            });
+            handler.openIframe();
+        }
+    </script>
+</body>
+
+</html>

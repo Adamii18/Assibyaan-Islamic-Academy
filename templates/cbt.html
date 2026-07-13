@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MySchoolPortal - CBT</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <div class="dashboard-container">
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">
+                    <div class="hex">🎓</div>
+                </div>
+                <div class="logo-text">
+                    <span class="brand-my">My</span>
+                    <span class="brand-school">School</span>
+                    <span class="brand-portal">Portal</span>
+                </div>
+            </div>
+
+            <!-- Side Bar -->
+            {% include 'sidebar.html' %}
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="topbar">
+                <h1>📝 CBT Exam</h1>
+                <div class="user-badge">{{ role|upper }}</div>
+            </div>
+
+            <!-- Subject Selection -->
+            <div id="subject-selection">
+                <div class="cbt-intro-card">
+                    <h2>Select Subject & Start Exam</h2>
+                    <p>Choose a subject below to begin your CBT examination. You will have <strong>30 minutes</strong>
+                        to complete the test.</p>
+                </div>
+
+                <div class="subjects-grid">
+                    {% for subject in subjects %}
+                    <div class="subject-card" onclick="startExam('{{ subject }}')">
+                        <div class="subject-icon">📚</div>
+                        <h3>{{ subject }}</h3>
+                        <p>Click to start exam</p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Previous CBT Results -->
+                {% if cbt_results %}
+                <div class="table-card" style="margin-top: 32px;">
+                    <h3 style="margin-bottom: 16px; font-family: 'Playfair Display', serif;">Previous Results</h3>
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th>Subject</th>
+                                <th>Score</th>
+                                <th>Total</th>
+                                <th>Percentage</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in cbt_results %}
+                            <tr>
+                                <td>{{ r.subject }}</td>
+                                <td>{{ r.score }}</td>
+                                <td>{{ r.total_questions }}</td>
+                                <td>
+                                    <span
+                                        class="grade-badge {% if (r.score/r.total_questions*100) >= 70 %}grade-A{% elif (r.score/r.total_questions*100) >= 50 %}grade-B{% else %}grade-F{% endif %}">
+                                        {{ (r.score/r.total_questions*100)|int }}%
+                                    </span>
+                                </td>
+                                <td>{{ r.taken_at }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Exam Area (hidden initially) -->
+            <div id="exam-area" style="display:none;">
+                <div class="exam-header">
+                    <div class="exam-info">
+                        <h2 id="exam-subject"></h2>
+                        <span id="question-counter"></span>
+                    </div>
+                    <div class="timer-box" id="timer">30:00</div>
+                </div>
+
+                <div class="question-card">
+                    <p class="question-number" id="q-number"></p>
+                    <p class="question-text" id="q-text"></p>
+                    <div class="options-grid" id="options">
+                    </div>
+                </div>
+
+                <div class="exam-controls">
+                    <button class="btn-prev" onclick="prevQuestion()">← Previous</button>
+                    <button class="btn-next" onclick="nextQuestion()">Next →</button>
+                    <button class="btn-submit" onclick="submitExam()">Submit Exam</button>
+                </div>
+            </div>
+
+            <!-- Result Area (hidden initially) -->
+            <div id="result-area" style="display:none;">
+                <div class="result-card">
+                    <div class="result-icon" id="result-icon"></div>
+                    <h2 id="result-title"></h2>
+                    <div class="result-score" id="result-score"></div>
+                    <p id="result-message"></p>
+                    <button class="btn-primary" onclick="location.reload()">Take Another Test</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const allQuestions = {{ questions| tojson }};
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let answers = {};
+        let timerInterval;
+        let timeLeft = 1800;
+        let currentSubject = '';
+
+        function startExam(subject) {
+            currentSubject = subject;
+            currentQuestions = allQuestions.filter(q => q.subject === subject);
+            if (currentQuestions.length === 0) {
+                alert('No questions available for this subject yet!');
+                return;
+            }
+            currentIndex = 0;
+            answers = {};
+            timeLeft = 1800;
+
+            document.getElementById('subject-selection').style.display = 'none';
+            document.getElementById('exam-area').style.display = 'block';
+            document.getElementById('exam-subject').textContent = subject + ' Exam';
+
+            showQuestion();
+            startTimer();
+        }
+
+        function showQuestion() {
+            const q = currentQuestions[currentIndex];
+            document.getElementById('q-number').textContent = 'Question ' + (currentIndex + 1) + ' of ' + currentQuestions.length;
+            document.getElementById('q-text').textContent = q.question;
+            document.getElementById('question-counter').textContent = (currentIndex + 1) + '/' + currentQuestions.length;
+
+            const options = document.getElementById('options');
+            options.innerHTML = '';
+            const opts = [
+                { key: 'A', val: q.option_a },
+                { key: 'B', val: q.option_b },
+                { key: 'C', val: q.option_c },
+                { key: 'D', val: q.option_d }
+            ];
+
+            opts.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn' + (answers[currentIndex] === opt.key ? ' selected' : '');
+                btn.innerHTML = '<span class="opt-key">' + opt.key + '</span>' + opt.val;
+                btn.onclick = () => selectAnswer(opt.key);
+                options.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(key) {
+            answers[currentIndex] = key;
+            showQuestion();
+        }
+
+        function nextQuestion() {
+            if (currentIndex < currentQuestions.length - 1) {
+                currentIndex++;
+                showQuestion();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                showQuestion();
+            }
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                const mins = Math.floor(timeLeft / 60);
+                const secs = timeLeft % 60;
+                document.getElementById('timer').textContent =
+                    String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    submitExam();
+                }
+                if (timeLeft <= 300) {
+                    document.getElementById('timer').style.background = '#ff000022';
+                    document.getElementById('timer').style.color = '#cc0000';
+                }
+            }, 1000);
+        }
+
+        function submitExam() {
+            clearInterval(timerInterval);
+            let score = 0;
+            currentQuestions.forEach((q, i) => {
+                if (answers[i] === q.correct_answer) score++;
+            });
+
+            // Save result to server
+            fetch('/submit_cbt', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    subject: currentSubject,
+                    score: score,
+                    total: currentQuestions.length,
+                    term: '1st',
+                    session: '2024/2025'
+                })
+            });
+
+            // Show result
+            document.getElementById('exam-area').style.display = 'none';
+            document.getElementById('result-area').style.display = 'block';
+
+            const percent = Math.round((score / currentQuestions.length) * 100);
+            document.getElementById('result-score').textContent = score + '/' + currentQuestions.length + ' (' + percent + '%)';
+
+            if (percent >= 70) {
+                document.getElementById('result-icon').textContent = '🎉';
+                document.getElementById('result-title').textContent = 'Excellent Work!';
+                document.getElementById('result-message').textContent = 'Congratulations! You passed the exam with a great score!';
+            } else if (percent >= 50) {
+                document.getElementById('result-icon').textContent = '👍';
+                document.getElementById('result-title').textContent = 'Good Effort!';
+                document.getElementById('result-message').textContent = 'You passed! Keep studying to improve your score.';
+            } else {
+                document.getElementById('result-icon').textContent = '📚';
+                document.getElementById('result-title').textContent = 'Keep Studying!';
+                document.getElementById('result-message').textContent = 'Don\'t give up! Review your notes and try again.';
+            }
+        }
+    </script>
+</body>
+
+</html>

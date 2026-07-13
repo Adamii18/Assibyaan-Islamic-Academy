@@ -1,0 +1,31 @@
+<button class="hamburger-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')">
+    <span></span>
+    <span></span>
+    <span></span>
+</button>
+
+
+<div class="sidebar">
+    <div class="logo">
+        <div class="logo-icon">
+            <div class="hex">🎓</div>
+        </div>
+        <div class="logo-text">
+            <span class="brand-my">My School</span>
+            <span class="brand-school">Jaidatech</span>
+            <span class="brand-portal">Ventures</span>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <a href="/dashboard" class="nav-item {% if active == 'dashboard' %}active{% endif %}">🏠 Dashboard</a>
+        <a href="/results" class="nav-item {% if active == 'results' %}active{% endif %}">📊 Results</a>
+        <a href="/fees" class="nav-item {% if active == 'fees' %}active{% endif %}">💰 School Fees</a>
+        <a href="/cbt" class="nav-item {% if active == 'cbt' %}active{% endif %}">📝 CBT</a>
+        <a href="/blog" class="nav-item {% if active == 'blog' %}active{% endif %}">📰 School Blog</a>
+        <a href="/about" class="nav-item {% if active == 'about' %}active{% endif %}">ℹ️ About</a>
+        <a href="/faqs" class="nav-item {% if active == 'faqs' %}active{% endif %}">💬 FAQs</a>
+    </nav>
+
+    <a href="/logout" class="logout-btn">🚪 Logout</a>
+</div>

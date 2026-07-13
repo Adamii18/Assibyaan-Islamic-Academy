@@ -1,0 +1,35 @@
+<button class="hamburger-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')">
+    <span></span>
+    <span></span>
+    <span></span>
+</button>
+
+
+<div class="sidebar">
+    <div class="logo">
+        <div class="logo-icon">
+            <div class="hex">🎓</div>
+        </div>
+        <div class="logo-text">
+            <span class="brand-my">My School</span>
+            <span class="brand-school">Jaidatech</span>
+            <span class="brand-portal">Ventures</span>
+        </div>
+    </div>
+
+    <div class="admin-badge">⚙️ Admin Panel</div>
+
+    <nav class="sidebar-nav">
+        <a href="/admin" class="nav-item {% if active == 'dashboard' %}active{% endif %}">🏠 Dashboard</a>
+        <a href="/admin/students" class="nav-item {% if active == 'students' %}active{% endif %}">👥 All Members</a>
+        <a href="/admin/fees" class="nav-item {% if active == 'fees' %}active{% endif %}">💰 Fees</a>
+        <a href="/admin/blog" class="nav-item {% if active == 'blog' %}active{% endif %}">📰 Blog</a>
+        <a href="/admin/notifications" class="nav-item {% if active == 'notifications' %}active{% endif %}">🔔
+            Notifications</a>
+        <a href="/admin/blog/view" class="nav-item {% if active == 'blogview' %}active{% endif %}">👁️ View Blog</a>
+        <a href="/admin/about" class="nav-item {% if active == 'about' %}active{% endif %}">ℹ️ About</a>
+        
+    </nav>
+
+    <a href="/logout" class="logout-btn">🚪 Logout</a>
+</div>
