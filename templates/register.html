@@ -16,12 +16,14 @@
         <div class="auth-left">
             <div class="logo">
                 <div class="logo-icon">
-                    <div class="hex">🎓</div>
-                </div>
+<div class="school-logo-badge">
+    <img src="{{ url_for('static', filename='uploads/assibyaan_logo.png') }}">
+</div>                </div>
                 <div class="logo-text">
-                    <span class="brand-my">ASSIBYAAN</span>
-                    <span class="brand-school">ISLAMIC</span>
-                    <span class="brand-portal">ACADEMY</span>
+                    <span class="brand-Arabic"  style="font-size: 48px;">أكادمية الصبيان الإسلامية</span>
+                    <span class="brand-my"  style="font-size: 38px;">ASSIBYAAN</span>
+                    <span class="brand-school"  style="font-size: 34px;">ISLAMIC</span>
+                    <span class="brand-portal"  style="font-size: 30px;">ACADEMY</span>
                 </div>
             </div>
             <h2>Join Us Today!</h2>
@@ -65,6 +67,34 @@
                             {% endif %}
                         </select>              
                     </div>
+
+                    <div class="form-group">
+    <label>Class</label>
+    <select name="class" required>
+        <option value="Play Pen 1">Play Pen 1</option>
+        <option value="Play Pen 2">Play Pen 2</option>
+        <option value="Nursery 1">Nursery 1</option>
+        <option value="Nursery 2">Nursery 2</option>
+        <option value="Nursery 3">Nursery 3</option>
+        <option value="Basic 1">Basic 1</option>
+        <option value="Basic 2">Basic 2</option>
+        <option value="Basic 3">Basic 3</option>
+        <option value="Basic 4">Basic 4</option>
+        <option value="Basic 5">Basic 5</option>
+    </select>
+</div>
+                    
+                    <div class="form-group">
+                        <label>Section</label>
+                        <select name="section" required>
+                            <option value="Conventional">Conventional</option>
+                            <option value="Islamiyya">Islamiyya</option>
+                            <option value="Tahfeez">Tahfeez</option>
+                        </select>
+                    </div>
+
+                    
+
                     <button type="submit" class="btn-primary">Create Account</button>
                 </form>
 

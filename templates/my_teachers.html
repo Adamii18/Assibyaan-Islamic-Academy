@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Teachers</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+        <div class="dashboard-container">
+        {% include 'sidebar.html' %}
+        <div class="main-content">
+            <div class="topbar">
+                <h1>👨‍🏫 My Teachers</h1>
+                <div class="user-badge">{{ role|upper }}</div>
+            </div>
+
+            <p style="color:#7a8aaa; margin-bottom:20px;">Teachers assigned to your class: <strong>{{ student_class }}</strong></p>
+
+            <div class="subjects-grid">
+                {% for t in teachers_list %}
+                <div class="subject-card" style="cursor:default;">
+                    <div class="subject-icon">👨‍🏫</div>
+                    <h3>{{ t.full_name }}</h3>
+                    <p>📚 {{ t.subjects or 'Not specified' }}</p>
+                    <p>📞 {{ t.phone or 'Not set' }}</p>
+                    <p>✉️ {{ t.email }}</p>
+                    <p>🎓 {{ t.qualification or 'Not specified' }}</p>
+                </div>
+                {% else %}
+                <p style="color:#7a8aaa;">No teachers assigned to your class yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>

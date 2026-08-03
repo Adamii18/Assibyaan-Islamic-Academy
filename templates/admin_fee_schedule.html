@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fee Schedule</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="admin">
+    <div class="dashboard-container">
+        {% include 'admin_sidebar.html' %}
+        <div class="main-content">
+            <div class="topbar">
+                <h1>💵 Fee Schedule (Per Class)</h1>
+                <div class="user-badge">ADMIN</div>
+            </div>
+
+            {% if success %}<div class="alert alert-success">{{ success }}</div>{% endif %}
+
+            <div class="admin-form-card">
+                <h3>➕ Set Fee for a Class</h3>
+                <form method="POST">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Class</label>
+                            <select name="class" required>
+                                <option value="Play Pen 1">Play Pen 1</option>
+                                <option value="Play Pen 2">Play Pen 2</option>
+                                <option value="Nursery 1">Nursery 1</option>
+                                <option value="Nursery 2">Nursery 2</option>
+                                <option value="Nursery 3">Nursery 3</option>
+                                <option value="Basic 1">Basic 1</option>
+                                <option value="Basic 2">Basic 2</option>
+                                <option value="Basic 3">Basic 3</option>
+                                <option value="Basic 4">Basic 4</option>
+                                <option value="Basic 5">Basic 5</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Section</label>
+                            <select name="section" required>
+                                <option value="Conventional">Conventional</option>
+                                <option value="Islamiyya">Islamiyya</option>
+                                <option value="Tahfeez">Tahfeez</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Fee Type</label>
+                            <select name="fee_type" required>
+                                <option value="school">School Fee</option>
+                                <option value="exam">Exam Fee</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Term</label>
+                            <select name="term" required>
+                                <option value="1st">1st Term</option>
+                                <option value="2nd">2nd Term</option>
+                                <option value="3rd">3rd Term</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Session</label>
+                            <input type="text" name="session" placeholder="e.g 2025/2026" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Amount (₦)</label>
+                            <input type="number" name="amount" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Due Date</label>
+                        <input type="date" name="due_date" required>
+                    </div>
+                    <button type="submit" class="btn-primary">💾 Save Fee Schedule</button>
+                </form>
+            </div>
+
+            <div class="table-card">
+                <h3 style="margin-bottom:16px;">Current Fee Schedule</h3>
+                <table class="results-table">
+                    <thead>
+                        <tr><th>Class</th><th>Section</th><th>Type</th><th>Term</th><th>Session</th><th>Amount</th><th>Due Date</th><th>Action</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for f in schedule %}
+                        <tr>
+                            <td>{{ f.class }}</td>
+                            <td>{{ f.section }}</td>
+                            <td>{{ f.fee_type|capitalize }}</td>
+                            <td>{{ f.term }}</td>
+                            <td>{{ f.session }}</td>
+                            <td>₦{{ f.amount|int }}</td>
+                            <td>{{ f.due_date }}</td>
+                            <td><a href="/admin/fee_schedule/delete/{{ f.id }}" onclick="return confirm('Delete?')" class="btn-delete">🗑️</a></td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="8" class="no-data">No fee schedule set yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

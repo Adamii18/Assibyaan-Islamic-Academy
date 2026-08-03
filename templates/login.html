@@ -16,16 +16,19 @@
         <div class="auth-left">
             <div class="logo">
                 <div class="logo-icon">
-                    <div class="hex">🎓</div>
+                    <div class="school-logo-badge">
+    <img src="{{ url_for('static', filename='uploads/assibyaan_logo.png') }}">
+</div>
                 </div>
                 <div class="logo-text">
-                    <span class="brand-my">ASSIBYAN</span>
-                    <span class="brand-school">ISLAMIC</span>
-                    <span class="brand-portal">ACADEMY</span>
+                    <span class="brand-Arabic"  style="font-size: 48px;">أكادمية الصبيان الإسلامية</span>
+                    <span class="brand-my"  style="font-size: 38px;">ASSIBYAAN</span>
+                    <span class="brand-school"  style="font-size: 34px;">ISLAMIC</span>
+                    <span class="brand-portal"  style="font-size: 30px;">ACADEMY</span>
                 </div>
             </div>
             <h2>Welcome Back!</h2>
-            <p>Your complete school management solution. Reliable, Simple and Efficient.</p>
+            <p style="font-size: 20px; color:green">Your complete school management solution. Reliable, Simple and Efficient.</p>
         </div>
 
         <div class="auth-right">
@@ -39,8 +42,8 @@
 
                 <form method="POST" action="/login">
                     <div class="form-group">
-                        <label>Email Address</label>
-                        <input type="email" name="email" placeholder="Enter your email" required>
+                        <label>Admission Number (Students) or Email (Staff)</label>
+                        <input type="text" name="email" placeholder="e.g ASI/2026/001 or your email" required>
                     </div>
                     <div class="form-group">
                         <label>Password</label>
@@ -49,7 +52,6 @@
                     <button type="submit" class="btn-primary">Login</button>
                 </form>
 
-                <p class="auth-link">Don't have an account? <a href="/register">Register Here</a></p>
                 <p class="auth-link"><a href="/forgot_password">Forgot Password?</a></p>
             </div>
         </div>

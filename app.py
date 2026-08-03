@@ -7,8 +7,8 @@ from config import MAIL_EMAIL, MAIL_PASSWORD
 from datetime import datetime, timedelta
 from datetime import timedelta, datetime
 from flask import Flask, render_template, request, redirect, url_for, session
-from database import get_connection
-from config import SECRET_KEY, PAYSTACK_SECRET_KEY, PAYSTACK_PUBLIC_KEY
+from database import get_connection 
+from config import SECRET_KEY, PAYSTACK_SECRET_KEY, PAYSTACK_PUBLIC_KEY, PAYSTACK_SUBACCOUNT
 import bcrypt
 import requests
 import os
@@ -45,11 +45,10 @@ def home():
 def login():
     error = None
     if request.method == 'POST':
-        email = request.form['email']
+        identifier = request.form['email']  # keeping form field name 'email' to avoid template changes
         password = request.form['password']
         ip = request.remote_addr
 
-        # Check login attempts
         if ip in login_attempts:
             attempts, locked_time = login_attempts[ip]
             if attempts >= 5:
@@ -63,8 +62,13 @@ def login():
 
         conn = get_connection()
         cursor = conn.cursor(dictionary=True)
-        cursor.execute("SELECT * FROM users WHERE email = %s", (email,))
+
+        # Try matching as admission number first (students), then as email (teachers/admins)
+        cursor.execute("SELECT * FROM users WHERE admission_number = %s", (identifier,))
         user = cursor.fetchone()
+        if not user:
+            cursor.execute("SELECT * FROM users WHERE email = %s", (identifier,))
+            user = cursor.fetchone()
         conn.close()
 
         if user and bcrypt.checkpw(password.encode('utf-8'), user['password'].encode('utf-8')):
@@ -89,111 +93,92 @@ def login():
 
             attempts_left = 5 - login_attempts[ip][0]
             if attempts_left > 0:
-                error = f'Invalid email or password. {attempts_left} attempt(s) remaining.'
+                error = f'Invalid login details. {attempts_left} attempt(s) remaining.'
             else:
                 error = 'Too many failed attempts. Try again in 5 minutes.'
 
     return render_template('login.html', error=error)
 
-# Register route
-@app.route('/register', methods=['GET', 'POST'])
-def register():
-    error = None
 
-    # Check how many admins exist
-    conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
-    cursor.execute("SELECT COUNT(*) as count FROM users WHERE role = 'admin'")
-    admin_count = cursor.fetchone()['count']
-    conn.close()
-
-    admin_allowed = admin_count < 2
-
-    if request.method == 'POST':
-        full_name = request.form['full_name']
-        email = request.form['email']
-        password = request.form['password']
-        role = request.form['role']
-
-        # Security check - prevent extra admins
-        if role == 'admin' and not admin_allowed:
-            error = 'Maximum number of admins reached!'
-            return render_template('register.html',
-                error=error,
-                admin_allowed=admin_allowed
-            )
-
-        hashed = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt())
-        try:
-            conn = get_connection()
-            cursor = conn.cursor()
-            cursor.execute(
-                "INSERT INTO users (full_name, email, password, role) VALUES (%s, %s, %s, %s)",
-                (full_name, email, hashed.decode('utf-8'), role)
-            )
-            conn.commit()
-            conn.close()
-            return redirect(url_for('login'))
-        except Exception as e:
-            error = 'Email already exists!'
-
-    return render_template('register.html',
-        error=error,
-        admin_allowed=admin_allowed
-    )
 
 # Student Dashboard route
 @app.route('/dashboard')
 def student_dashboard():
     if 'user_id' not in session:
         return redirect(url_for('login'))
-    
+
     user_id = session['user_id']
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
-    
-    # Get student stats
-    cursor.execute("SELECT COUNT(*) as count FROM results WHERE student_id = %s", (user_id,))
-    total_results = cursor.fetchone()['count']
-    cursor.execute("SELECT COUNT(*) as count FROM fees WHERE student_id = %s AND status = 'unpaid'", (user_id,))
-    unpaid_fees = cursor.fetchone()['count']
-    cursor.execute("SELECT SUM(total_score) as total FROM results WHERE student_id = %s", (user_id,))
-    total_score_row = cursor.fetchone()
-    total_score = total_score_row['total'] or 0
-    
+
+    cursor.execute("SELECT * FROM users WHERE id = %s", (user_id,))
+    student = cursor.fetchone()
+
+    cursor.execute("SELECT current_term, current_session FROM school_info WHERE id = 1")
+    current = cursor.fetchone()
+
+    cursor.execute(
+        "SELECT * FROM results WHERE student_id = %s AND term = %s AND session = %s",
+        (user_id, current['current_term'], current['current_session'])
+    )
+    current_results = cursor.fetchall()
+
+    average = 0
+    if current_results:
+        average = round(sum(r['total_score'] for r in current_results) / len(current_results), 1)
+
+    cursor.execute(
+        "SELECT SUM(amount - amount_paid) as balance FROM fees WHERE student_id = %s AND status != 'paid'",
+        (user_id,)
+    )
+    balance_row = cursor.fetchone()
+    total_balance = balance_row['balance'] or 0
+
     conn.close()
-    
+
     return render_template('dashboard.html',
         name=session['full_name'],
         role=session['role'],
-        total_results=total_results,
-        unpaid_fees=unpaid_fees,
-        total_score=total_score,
+        student=student,
+        current_term=current['current_term'],
+        current_session=current['current_session'],
+        subjects_count=len(current_results),
+        average=average,
+        total_balance=total_balance,
         active='dashboard',
         notifications=get_notifications(user_id)
     )
 
-# Results route
+
+# Results route (Student)
 @app.route('/results')
 def results():
     if 'user_id' not in session:
         return redirect(url_for('login'))
 
     term = request.args.get('term', '1st')
-    academic_session = request.args.get('session', '2024/2025')
+    academic_session = request.args.get('session', '2025/2026')
     user_id = session['user_id']
 
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("SELECT * FROM users WHERE id = %s", (user_id,))
+    student = cursor.fetchone()
+
     cursor.execute(
-        "SELECT * FROM results WHERE student_id = %s AND term = %s AND session = %s",
+        "SELECT * FROM results WHERE student_id = %s AND term = %s AND session = %s ORDER BY subject",
         (user_id, term, academic_session)
     )
     student_results = cursor.fetchall()
 
     cursor.execute(
-        "SELECT student_id, SUM(total_score) as grand_total FROM results WHERE term = %s AND session = %s GROUP BY student_id ORDER BY grand_total DESC",
-        (term, academic_session)
+        """SELECT results.student_id, SUM(results.total_score) as grand_total
+           FROM results
+           JOIN users ON results.student_id = users.id
+           WHERE results.term = %s AND results.session = %s AND users.class = %s
+           GROUP BY results.student_id ORDER BY grand_total DESC""",
+        (term, academic_session, student['class'])
     )
     rankings = cursor.fetchall()
     conn.close()
@@ -211,7 +196,7 @@ def results():
     elif position == 3:
         position_str = '3rd'
     else:
-        position_str = f'{position}th'
+        position_str = f'{position}th' if position else 'N/A'
 
     average = 0
     if student_results:
@@ -228,6 +213,7 @@ def results():
         active='results'
     )
 
+
 # Report Card route
 @app.route('/report_card')
 def report_card():
@@ -235,7 +221,7 @@ def report_card():
         return redirect(url_for('login'))
 
     term = request.args.get('term', '1st')
-    academic_session = request.args.get('session', '2024/2025')
+    academic_session = request.args.get('session', '2025/2026')
     user_id = session['user_id']
 
     conn = get_connection()
@@ -245,7 +231,7 @@ def report_card():
     student = cursor.fetchone()
 
     cursor.execute(
-        "SELECT * FROM results WHERE student_id = %s AND term = %s AND session = %s",
+        "SELECT * FROM results WHERE student_id = %s AND term = %s AND session = %s ORDER BY subject",
         (user_id, term, academic_session)
     )
     results = cursor.fetchall()
@@ -260,8 +246,19 @@ def report_card():
     term_info = cursor.fetchone()
 
     cursor.execute(
-        "SELECT student_id, SUM(total_score) as grand_total FROM results WHERE term = %s AND session = %s GROUP BY student_id ORDER BY grand_total DESC",
-        (term, academic_session)
+        "SELECT * FROM behaviors WHERE student_id = %s AND term = %s AND session = %s ORDER BY id DESC LIMIT 1",
+        (user_id, term, academic_session)
+    )
+    behavior = cursor.fetchone()
+
+    # Position calculation among students in same class
+    cursor.execute(
+        """SELECT results.student_id, SUM(results.total_score) as grand_total
+           FROM results
+           JOIN users ON results.student_id = users.id
+           WHERE results.term = %s AND results.session = %s AND users.class = %s
+           GROUP BY results.student_id ORDER BY grand_total DESC""",
+        (term, academic_session, student['class'])
     )
     rankings = cursor.fetchall()
     conn.close()
@@ -285,16 +282,25 @@ def report_card():
     if results:
         average = round(sum(r['total_score'] for r in results) / len(results), 1)
 
+    grand_total = sum(r['total_score'] for r in results) if results else 0
+
     return render_template('report_card.html',
         student=student,
         results=results,
         info=info,
         term_info=term_info,
+        behavior=behavior,
         term=term,
         academic_session=academic_session,
         position=position_str,
-        average=average
+        average=average,
+        grand_total=grand_total,
+        number_in_class=len(rankings)
     )
+
+
+
+
 
 # Fees route
 @app.route('/fees')
@@ -323,7 +329,120 @@ def fees():
         active='fees'
     )
 
-# Payment route
+
+
+# Bulk Fee Schedule
+@app.route('/admin/bulk_fees', methods=['GET', 'POST'])
+def admin_bulk_fees():
+    if 'user_id' not in session or session['role'] != 'admin':
+        return redirect(url_for('login'))
+
+    conn = get_connection()
+    cursor = conn.cursor()
+    success = None
+
+    if request.method == 'POST':
+        classes = request.form.getlist('classes')
+        sections = request.form.getlist('sections')
+        fee_type = request.form['fee_type']
+        term = request.form['term']
+        academic_session = request.form['session']
+        amount = float(request.form['amount'])
+        due_date = request.form['due_date']
+
+        count = 0
+        for cls in classes:
+            for sec in sections:
+                cursor.execute(
+                    """INSERT INTO fee_schedule (class, section, fee_type, term, session, amount, due_date)
+                    VALUES (%s,%s,%s,%s,%s,%s,%s)
+                    ON DUPLICATE KEY UPDATE amount = %s, due_date = %s""",
+                    (cls, sec, fee_type, term, academic_session, amount, due_date, amount, due_date)
+                )
+                count += 1
+        conn.commit()
+        success = f'Applied to {count} class/section combinations!'
+
+    conn.close()
+    return render_template('admin_bulk_fees.html', success=success, active='bulk_fees')
+
+
+# Backfill fees for existing students based on current schedule
+@app.route('/admin/backfill_fees')
+def backfill_fees():
+    if 'user_id' not in session or session['role'] != 'admin':
+        return redirect(url_for('login'))
+
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("SELECT id, class, section FROM users WHERE role = 'student'")
+    students = cursor.fetchall()
+
+    count = 0
+    for s in students:
+        cursor.execute("SELECT current_term, current_session FROM school_info WHERE id = 1")
+        current = cursor.fetchone()
+
+        cursor.execute(
+         "SELECT * FROM fee_schedule WHERE class = %s AND section = %s AND term = %s AND session = %s",
+        (s['class'], s['section'], current['current_term'], current['current_session'])
+        )
+        matching = cursor.fetchall()
+        for f in matching:
+            cursor.execute(
+                "SELECT id FROM fees WHERE student_id = %s AND term = %s AND session = %s AND fee_type = %s",
+                (s['id'], f['term'], f['session'], f['fee_type'])
+            )
+            already_exists = cursor.fetchone()
+            if not already_exists:
+                cursor.execute(
+                    "INSERT INTO fees (student_id, term, session, amount, amount_paid, status, due_date, fee_type) VALUES (%s,%s,%s,%s,0,'unpaid',%s,%s)",
+                    (s['id'], f['term'], f['session'], f['amount'], f['due_date'], f['fee_type'])
+                )
+                count += 1
+    conn.commit()
+    conn.close()
+
+    return f"<h2 style='font-family:sans-serif; padding:40px;'>✅ Backfill complete! {count} new fee records created for existing students.<br><br><a href='/admin'>← Back to Admin Dashboard</a></h2>"
+
+
+# My Teachers route (Student)
+@app.route('/my_teachers')
+def my_teachers():
+    if 'user_id' not in session or session['role'] != 'student':
+        return redirect(url_for('login'))
+
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("SELECT class FROM users WHERE id = %s", (session['user_id'],))
+    student = cursor.fetchone()
+    student_class = student['class'] if student else ''
+
+    cursor.execute("""
+        SELECT users.full_name, users.email, teachers.phone, teachers.subjects,
+               teachers.qualification, teachers.assigned_classes
+        FROM teachers
+        JOIN users ON teachers.user_id = users.id
+        WHERE teachers.assigned_classes LIKE %s
+    """, (f'%{student_class}%',))
+    teachers_list = cursor.fetchall()
+    conn.close()
+
+    return render_template('my_teachers.html',
+        teachers_list=teachers_list,
+        student_class=student_class,
+        name=session['full_name'],
+        role=session['role'],
+        active='my_teachers'
+    )
+
+
+
+
+
+# Payment confirmation page
 @app.route('/pay/<int:fee_id>')
 def payment(fee_id):
     if 'user_id' not in session:
@@ -340,17 +459,72 @@ def payment(fee_id):
     if not fee:
         return redirect(url_for('fees'))
 
-    balance = fee['amount'] - fee['amount_paid']
+    balance = float(fee['amount']) - float(fee['amount_paid'])
+    commission = 150
+    total_charge = balance + commission
 
     return render_template('payment.html',
         fee=fee,
         balance=balance,
+        commission=commission,
+        total_charge=total_charge,
         email=user['email'],
-        public_key=PAYSTACK_PUBLIC_KEY,
         role=session['role'],
         name=session['full_name'],
         active='fees'
     )
+
+# Actually initiate payment with Paystack
+@app.route('/pay_confirm/<int:fee_id>')
+def pay_confirm(fee_id):
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
+
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute("SELECT * FROM fees WHERE id = %s AND student_id = %s", (fee_id, session['user_id']))
+    fee = cursor.fetchone()
+    cursor.execute("SELECT email FROM users WHERE id = %s", (session['user_id'],))
+    user = cursor.fetchone()
+    conn.close()
+
+    if not fee:
+        return redirect(url_for('fees'))
+
+    balance = float(fee['amount']) - float(fee['amount_paid'])
+    commission = 150
+    total_charge = balance + commission
+
+    headers = {
+        "Authorization": f"Bearer {PAYSTACK_SECRET_KEY}",
+        "Content-Type": "application/json"
+    }
+    payload = {
+        "email": user['email'],
+        "amount": int(total_charge * 100),
+        "subaccount": PAYSTACK_SUBACCOUNT,
+        "transaction_charge": commission * 100,
+        "bearer": "subaccount",
+        "reference": f"ASI_{fee_id}_{int(datetime.now().timestamp())}",
+        "callback_url": "http://127.0.0.1:5000/verify_payment",
+        "metadata": {
+            "fee_id": fee_id,
+            "student_id": session['user_id'],
+            "balance": balance
+        }
+    }
+
+    response = requests.post(
+        "https://api.paystack.co/transaction/initialize",
+        headers=headers,
+        json=payload
+    )
+    data = response.json()
+
+    if data.get('status'):
+        return redirect(data['data']['authorization_url'])
+    else:
+        return f"<h2 style='font-family:sans-serif; padding:40px;'>Payment initialization failed: {data.get('message', 'Unknown error')}<br><br><a href='/fees'>← Back to Fees</a></h2>"
 
 # Verify Payment route
 @app.route('/verify_payment')
@@ -359,8 +533,8 @@ def verify_payment():
         return redirect(url_for('login'))
 
     reference = request.args.get('reference')
-    fee_id = request.args.get('fee_id')
-    amount = float(request.args.get('amount'))
+    if not reference:
+        return redirect(url_for('fees'))
 
     headers = {'Authorization': f'Bearer {PAYSTACK_SECRET_KEY}'}
     response = requests.get(
@@ -370,13 +544,18 @@ def verify_payment():
     data = response.json()
 
     if data['status'] and data['data']['status'] == 'success':
+        metadata = data['data'].get('metadata', {})
+        fee_id = metadata.get('fee_id')
+        balance_paid = metadata.get('balance')
+
         conn = get_connection()
         cursor = conn.cursor(dictionary=True)
         cursor.execute("SELECT * FROM fees WHERE id = %s", (fee_id,))
         fee = cursor.fetchone()
-        new_amount_paid = fee['amount_paid'] + amount
 
-        if new_amount_paid >= fee['amount']:
+        new_amount_paid = float(fee['amount_paid']) + float(balance_paid)
+
+        if new_amount_paid >= float(fee['amount']):
             status = 'paid'
         else:
             status = 'partial'
@@ -389,6 +568,42 @@ def verify_payment():
         conn.close()
 
     return redirect(url_for('fees'))
+
+
+
+# Student Profile
+@app.route('/profile', methods=['GET', 'POST'])
+def student_profile():
+    if 'user_id' not in session or session['role'] != 'student':
+        return redirect(url_for('login'))
+
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    success = None
+
+    if request.method == 'POST':
+        if 'passport' in request.files:
+            file = request.files['passport']
+            if file.filename != '':
+                cursor.execute("SELECT email FROM users WHERE id = %s", (session['user_id'],))
+                user_email = cursor.fetchone()['email'] or f"student_{session['user_id']}"
+                passport_filename = f"{user_email.replace('@','_').replace('.','_')}_{file.filename}"
+                file.save(os.path.join('static/uploads', passport_filename))
+                cursor.execute("UPDATE users SET passport = %s WHERE id = %s", (passport_filename, session['user_id']))
+                conn.commit()
+                success = 'Passport photo updated!'
+
+    cursor.execute("SELECT * FROM users WHERE id = %s", (session['user_id'],))
+    student = cursor.fetchone()
+    conn.close()
+
+    return render_template('student_profile.html',
+        student=student,
+        role=session['role'],
+        name=session['full_name'],
+        success=success,
+        active='profile'
+    )
 
 # CBT route
 @app.route('/cbt')
@@ -534,7 +749,6 @@ def mark_read(notif_id):
     return redirect(request.referrer or url_for('student_dashboard'))
 
 # ── ADMIN ROUTES ──
-
 # Admin Dashboard
 @app.route('/admin')
 def admin_dashboard():
@@ -553,6 +767,11 @@ def admin_dashboard():
     total_fees = cursor.fetchone()['count']
     cursor.execute("SELECT COUNT(*) as count FROM blog_posts")
     total_posts = cursor.fetchone()['count']
+
+    cursor.execute("SELECT SUM(amount - amount_paid) as total_owed FROM fees WHERE status != 'paid'")
+    total_owed_row = cursor.fetchone()
+    total_owed = total_owed_row['total_owed'] or 0
+
     conn.close()
 
     return render_template('admin_dashboard.html',
@@ -560,11 +779,12 @@ def admin_dashboard():
         total_results=total_results,
         total_fees=total_fees,
         total_posts=total_posts,
+        total_owed=total_owed,
         active='dashboard',
         notifications=get_notifications(session['user_id'])
     )
 
-# Admin Students
+# Admin Students / Staff
 @app.route('/admin/students', methods=['GET', 'POST'])
 def admin_students():
     if 'user_id' not in session or session['role'] != 'admin':
@@ -574,39 +794,138 @@ def admin_students():
     cursor = conn.cursor(dictionary=True)
     error = None
     success = None
+    tab = request.args.get('tab', 'students')
 
     if request.method == 'POST':
+        member_type = request.form.get('member_type')
         full_name = request.form['full_name']
         email = request.form['email']
         password = request.form['password']
-        role = request.form['role']
-        student_class = request.form.get('class', 'JSS1')
         hashed = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt())
 
-        passport_filename = 'default.png'
-        if 'passport' in request.files:
-            file = request.files['passport']
-            if file.filename != '':
-                passport_filename = f"{email.replace('@','_').replace('.','_')}_{file.filename}"
-                file.save(os.path.join('static/uploads', passport_filename))
+        if member_type == 'student':
+            student_class = request.form.get('class')
+            section = request.form.get('section')
+            age = request.form.get('age')
+            guardian_name = request.form.get('guardian_name')
+            guardian_phone = request.form.get('guardian_phone')
+            guardian_email = request.form.get('guardian_email')
+            address = request.form.get('address')
+            admission_date = request.form.get('admission_date')
 
-        try:
-            cursor.execute(
-                "INSERT INTO users (full_name, email, password, role, passport, class) VALUES (%s, %s, %s, %s, %s, %s)",
-                (full_name, email, hashed.decode('utf-8'), role, passport_filename, student_class)
-            )
-            conn.commit()
-            success = f'Student {full_name} added successfully!'
-        except Exception as e:
-            error = 'Email already exists!'
+            passport_filename = 'default.png'
+            if 'passport' in request.files:
+                file = request.files['passport']
+                if file.filename != '':
+                    passport_filename = f"{email.replace('@','_').replace('.','_')}_{file.filename}"
+                    file.save(os.path.join('static/uploads', passport_filename))
 
-    cursor.execute("SELECT * FROM users ORDER BY created_at DESC")
+
+            
+
+            try:
+
+                # Generate next admission number
+                cursor.execute("SELECT admission_number FROM users WHERE admission_number IS NOT NULL ORDER BY id DESC LIMIT 1")
+                last = cursor.fetchone()
+                current_year = datetime.now().year
+                if last and last['admission_number']:
+                    last_num = int(last['admission_number'].split('/')[-1])
+                    next_num = last_num + 1
+                else:
+                    next_num = 1
+                    admission_number = f"ASI/{current_year}/{next_num:03d}"
+
+
+                cursor.execute(
+                """INSERT INTO users
+                (full_name, email, password, role, passport, class, section, age,
+                guardian_name, guardian_phone, guardian_email, address, admission_date, admission_number)
+                VALUES (%s,%s,%s,'student',%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                (full_name, email, hashed.decode('utf-8'), passport_filename, student_class,
+                section, age, guardian_name, guardian_phone, guardian_email, address, admission_date, admission_number)
+                )
+                conn.commit()
+                new_student_id = cursor.lastrowid
+
+# Auto-generate fee records from the fee schedule matching this student's class/section
+                cursor.execute(
+                    "SELECT * FROM fee_schedule WHERE class = %s AND section = %s",
+                    (student_class, section)
+                )
+                matching_fees = cursor.fetchall()
+                for f in matching_fees:
+                    cursor.execute(
+                        "INSERT INTO fees (student_id, term, session, amount, amount_paid, status, due_date, fee_type) VALUES (%s,%s,%s,%s,0,'unpaid',%s,%s)",
+                        (new_student_id, f['term'], f['session'], f['amount'], f['due_date'], f['fee_type'])
+                )
+                conn.commit()
+
+                success = f'Student {full_name} enrolled successfully! Admission Number: {admission_number} — please share this with the guardian, it is their login username.'
+
+            except Exception as e:
+                error = 'Email already exists or invalid data!'
+            tab = 'students'
+
+        elif member_type == 'staff':
+            role = request.form.get('role')
+            try:
+                cursor.execute(
+                    "INSERT INTO users (full_name, email, password, role) VALUES (%s, %s, %s, %s)",
+                    (full_name, email, hashed.decode('utf-8'), role)
+                )
+                conn.commit()
+                success = f'Staff {full_name} added successfully!'
+            except Exception as e:
+                error = 'Email already exists!'
+            tab = 'staff'
+
+    cursor.execute("SELECT * FROM users WHERE role='student' ORDER BY created_at DESC")
     students = cursor.fetchall()
+    cursor.execute("SELECT * FROM users WHERE role IN ('teacher','admin') ORDER BY created_at DESC")
+    staff = cursor.fetchall()
     conn.close()
 
     return render_template('admin_students.html',
         students=students,
+        staff=staff,
+        tab=tab,
         error=error,
+        success=success,
+        active='students'
+    )
+
+# Admin Staff Attendance
+@app.route('/admin/attendance/<int:staff_id>', methods=['GET', 'POST'])
+def admin_attendance(staff_id):
+    if 'user_id' not in session or session['role'] != 'admin':
+        return redirect(url_for('login'))
+
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    success = None
+
+    if request.method == 'POST':
+        month = request.form['month']
+        year = request.form['year']
+        days_present = request.form['days_present']
+        days_absent = request.form['days_absent']
+        cursor.execute(
+            "INSERT INTO staff_attendance (staff_id, month, year, days_present, days_absent, recorded_by) VALUES (%s,%s,%s,%s,%s,%s)",
+            (staff_id, month, year, days_present, days_absent, session['user_id'])
+        )
+        conn.commit()
+        success = 'Attendance recorded!'
+
+    cursor.execute("SELECT * FROM users WHERE id = %s", (staff_id,))
+    staff_member = cursor.fetchone()
+    cursor.execute("SELECT * FROM staff_attendance WHERE staff_id = %s ORDER BY id DESC", (staff_id,))
+    records = cursor.fetchall()
+    conn.close()
+
+    return render_template('admin_attendance.html',
+        staff_member=staff_member,
+        records=records,
         success=success,
         active='students'
     )
@@ -623,9 +942,31 @@ def delete_student(id):
     conn.close()
     return redirect(url_for('admin_students'))
 
-# Admin Results
-@app.route('/admin/results', methods=['GET', 'POST'])
+
+# Admin Results (view only)
+@app.route('/admin/results')
 def admin_results():
+    if 'user_id' not in session or session['role'] != 'admin':
+        return redirect(url_for('login'))
+
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute("SELECT results.*, users.full_name FROM results JOIN users ON results.student_id = users.id ORDER BY results.id DESC")
+    results = cursor.fetchall()
+    conn.close()
+
+    return render_template('admin_results.html',
+        results=results,
+        active='results'
+    )
+
+
+
+
+
+# Admin - Principal's Comments
+@app.route('/admin/comments', methods=['GET', 'POST'])
+def admin_comments():
     if 'user_id' not in session or session['role'] != 'admin':
         return redirect(url_for('login'))
 
@@ -635,46 +976,39 @@ def admin_results():
 
     if request.method == 'POST':
         student_id = request.form['student_id']
-        subject = request.form['subject']
-        ca_score = float(request.form['ca_score'])
-        test_score = float(request.form['test_score'])
-        exam_score = float(request.form['exam_score'])
-        total_score = ca_score + test_score + exam_score
         term = request.form['term']
         academic_session = request.form['session']
-
-        if total_score >= 75:
-            grade = 'A'
-        elif total_score >= 65:
-            grade = 'B'
-        elif total_score >= 55:
-            grade = 'C'
-        elif total_score >= 45:
-            grade = 'D'
-        elif total_score >= 35:
-            grade = 'E'
-        else:
-            grade = 'F'
+        comment = request.form['house_master_comment']
 
         cursor.execute(
-            "INSERT INTO results (student_id, subject, ca_score, test_score, exam_score, total_score, grade, term, session) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)",
-            (student_id, subject, ca_score, test_score, exam_score, total_score, grade, term, academic_session)
+            "SELECT id FROM behaviors WHERE student_id = %s AND term = %s AND session = %s",
+            (student_id, term, academic_session)
         )
-        conn.commit()
-        success = 'Result added successfully!'
+        existing = cursor.fetchone()
 
-    cursor.execute("SELECT results.*, users.full_name FROM results JOIN users ON results.student_id = users.id ORDER BY results.id DESC")
-    results = cursor.fetchall()
-    cursor.execute("SELECT id, full_name FROM users WHERE role = 'student'")
+        if existing:
+            cursor.execute(
+                "UPDATE behaviors SET house_master_comment = %s WHERE id = %s",
+                (comment, existing['id'])
+            )
+        else:
+            cursor.execute(
+                "INSERT INTO behaviors (student_id, term, session, house_master_comment) VALUES (%s, %s, %s, %s)",
+                (student_id, term, academic_session, comment)
+            )
+        conn.commit()
+        success = 'Principal comment saved!'
+
+    cursor.execute("SELECT id, full_name, class FROM users WHERE role='student' ORDER BY full_name")
     students = cursor.fetchall()
     conn.close()
 
-    return render_template('admin_results.html',
-        results=results,
+    return render_template('admin_comments.html',
         students=students,
         success=success,
-        active='results'
+        active='comments'
     )
+
 
 # Delete Result
 @app.route('/admin/results/delete/<int:id>')
@@ -713,9 +1047,10 @@ def admin_fees():
         else:
             status = 'unpaid'
 
+        fee_type = request.form.get('fee_type', 'school')
         cursor.execute(
-            "INSERT INTO fees (student_id, term, session, amount, amount_paid, status, due_date) VALUES (%s, %s, %s, %s, %s, %s, %s)",
-            (student_id, term, academic_session, amount, amount_paid, status, due_date)
+            "INSERT INTO fees (student_id, term, session, amount, amount_paid, status, due_date, fee_type) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+            (student_id, term, academic_session, amount, amount_paid, status, due_date, fee_type)
         )
         conn.commit()
         success = 'Fee record added successfully!'
@@ -732,6 +1067,61 @@ def admin_fees():
         success=success,
         active='fees'
     )
+
+
+# Admin Fee Schedule
+@app.route('/admin/fee_schedule', methods=['GET', 'POST'])
+def admin_fee_schedule():
+    if 'user_id' not in session or session['role'] != 'admin':
+        return redirect(url_for('login'))
+
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    success = None
+
+    if request.method == 'POST':
+        student_class = request.form['class']
+        section = request.form['section']
+        fee_type = request.form['fee_type']
+        term = request.form['term']
+        academic_session = request.form['session']
+        amount = float(request.form['amount'])
+        due_date = request.form['due_date']
+
+        try:
+            cursor.execute(
+                """INSERT INTO fee_schedule (class, section, fee_type, term, session, amount, due_date)
+                VALUES (%s,%s,%s,%s,%s,%s,%s)
+                ON DUPLICATE KEY UPDATE amount = %s, due_date = %s""",
+                (student_class, section, fee_type, term, academic_session, amount, due_date, amount, due_date)
+            )
+            conn.commit()
+            success = 'Fee schedule saved!'
+        except Exception as e:
+            success = f'Error: {e}'
+
+    cursor.execute("SELECT * FROM fee_schedule ORDER BY class, section, fee_type")
+    schedule = cursor.fetchall()
+    conn.close()
+
+    return render_template('admin_fee_schedule.html',
+        schedule=schedule,
+        success=success,
+        active='fee_schedule'
+    )
+
+# Delete Fee Schedule entry
+@app.route('/admin/fee_schedule/delete/<int:id>')
+def delete_fee_schedule(id):
+    if 'user_id' not in session or session['role'] != 'admin':
+        return redirect(url_for('login'))
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM fee_schedule WHERE id = %s", (id,))
+    conn.commit()
+    conn.close()
+    return redirect(url_for('admin_fee_schedule'))
+
 
 # Delete Fee
 @app.route('/admin/fees/delete/<int:id>')
@@ -877,7 +1267,6 @@ def admin_about():
     )
 
 # ── TEACHER ROUTES ──
-
 # Teacher Dashboard
 @app.route('/teacher')
 def teacher_dashboard():
@@ -892,21 +1281,48 @@ def teacher_dashboard():
     teacher = cursor.fetchone()
     cursor.execute("SELECT email FROM users WHERE id = %s", (session['user_id'],))
     user = cursor.fetchone()
-    cursor.execute("SELECT COUNT(*) as count FROM users WHERE role = 'student'")
-    total_students = cursor.fetchone()['count']
-    cursor.execute("SELECT COUNT(*) as count FROM results")
-    total_results = cursor.fetchone()['count']
+
+    assigned_classes_list = []
+    total_students_in_classes = 0
+    if teacher and teacher['assigned_classes']:
+        assigned_classes_list = [c.strip() for c in teacher['assigned_classes'].split(',')]
+        placeholders = ','.join(['%s'] * len(assigned_classes_list))
+        cursor.execute(
+            f"SELECT COUNT(*) as count FROM users WHERE role='student' AND class IN ({placeholders})",
+            tuple(assigned_classes_list)
+        )
+        total_students_in_classes = cursor.fetchone()['count']
+
+    cursor.execute("SELECT current_term, current_session FROM school_info WHERE id = 1")
+    current = cursor.fetchone()
+
+    behaviors_recorded = 0
+    if assigned_classes_list:
+        placeholders = ','.join(['%s'] * len(assigned_classes_list))
+        cursor.execute(
+            f"""SELECT COUNT(DISTINCT b.student_id) as count FROM behaviors b
+                JOIN users u ON b.student_id = u.id
+                WHERE u.class IN ({placeholders}) AND b.term = %s AND b.session = %s""",
+            tuple(assigned_classes_list) + (current['current_term'], current['current_session'])
+        )
+        behaviors_recorded = cursor.fetchone()['count']
+
     conn.close()
 
     return render_template('teacher_dashboard.html',
         name=session['full_name'],
         teacher=teacher,
         email=user['email'],
-        total_students=total_students,
-        total_results=total_results,
+        assigned_classes_list=assigned_classes_list,
+        total_students=total_students_in_classes,
+        behaviors_recorded=behaviors_recorded,
+        current_term=current['current_term'],
+        current_session=current['current_session'],
         active='dashboard',
         notifications=get_notifications(session['user_id'])
     )
+
+
 
 # Teacher Students
 @app.route('/teacher/students')
@@ -1000,6 +1416,7 @@ def teacher_comment():
     conn.close()
     return redirect(url_for('teacher_results'))
 
+
 # Teacher Scores
 @app.route('/teacher/scores', methods=['GET', 'POST'])
 def teacher_scores():
@@ -1015,14 +1432,13 @@ def teacher_scores():
     if request.method == 'POST':
         class_filter = request.form.get('class_filter', '')
 
-        # Only process scores if actual score data submitted
-        if request.form.get('ca_score', '') != '':
+        if request.form.get('ca1_score', '') != '':
             student_id = request.form['student_id']
             subject = request.form['subject']
-            ca_score = float(request.form['ca_score'])
-            test_score = float(request.form['test_score'])
+            ca1_score = float(request.form['ca1_score'])
+            ca2_score = float(request.form['ca2_score'])
             exam_score = float(request.form['exam_score'])
-            total_score = ca_score + test_score + exam_score
+            total_score = ca1_score + ca2_score + exam_score
             term = request.form['term']
             academic_session = request.form['session']
             teacher_comment = request.form.get('teacher_comment', '')
@@ -1042,8 +1458,10 @@ def teacher_scores():
 
             try:
                 cursor.execute(
-                    "INSERT INTO results (student_id, subject, ca_score, test_score, exam_score, total_score, grade, term, session, teacher_comment) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
-                    (student_id, subject, ca_score, test_score, exam_score, total_score, grade, term, academic_session, teacher_comment)
+                    """INSERT INTO results
+                    (student_id, subject, ca1_score, ca2_score, exam_score, total_score, grade, term, session, teacher_comment)
+                    VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                    (student_id, subject, ca1_score, ca2_score, exam_score, total_score, grade, term, academic_session, teacher_comment)
                 )
                 conn.commit()
                 success = 'Scores saved successfully!'
@@ -1074,7 +1492,60 @@ def teacher_scores():
         name=session['full_name'],
         active='scores'
     )
-    
+
+
+
+# Teacher Behaviors
+@app.route('/teacher/behaviors', methods=['GET', 'POST'])
+def teacher_behaviors():
+    if 'user_id' not in session or session['role'] != 'teacher':
+        return redirect(url_for('login'))
+
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    success = None
+
+    if request.method == 'POST':
+        student_id = request.form['student_id']
+        house = request.form.get('house', '')
+        term = request.form['term']
+        academic_session = request.form['session']
+
+        if house:
+            cursor.execute("UPDATE users SET house = %s WHERE id = %s", (house, student_id))
+
+        fields = ['punctuality','class_attendance','carrying_out_assignment','neatness','politeness',
+                  'relationship_with_staff','attentiveness','initiative','emotional_stability',
+                  'attitude_to_study','attitude_to_school','attitude_to_property','club_and_societies',
+                  'game_and_sports','manual_skill','handwriting','times_present','times_absent']
+        values = [request.form.get(f, 0) for f in fields]
+        form_teacher_comment = request.form.get('form_teacher_comment', '')
+        house_master_comment = request.form.get('house_master_comment', '')
+
+        cursor.execute("SELECT COUNT(*) as c FROM users WHERE class = (SELECT class FROM users WHERE id = %s)", (student_id,))
+        number_in_class = cursor.fetchone()['c']
+
+        cursor.execute(
+            f"""INSERT INTO behaviors
+            (student_id, term, session, {', '.join(fields)}, number_in_class, form_teacher_comment, house_master_comment)
+            VALUES (%s, %s, %s, {', '.join(['%s']*len(fields))}, %s, %s, %s)""",
+            [student_id, term, academic_session] + values + [number_in_class, form_teacher_comment, house_master_comment]
+        )
+        conn.commit()
+        success = 'Behavior record saved!'
+
+    cursor.execute("SELECT id, full_name, class FROM users WHERE role = 'student' ORDER BY full_name")
+    students = cursor.fetchall()
+    conn.close()
+
+    return render_template('teacher_behaviors.html',
+        students=students,
+        success=success,
+        name=session['full_name'],
+        active='behaviors'
+    )
+
+
 # Teacher Profile
 @app.route('/teacher/profile', methods=['GET', 'POST'])
 def teacher_profile():
@@ -1090,6 +1561,7 @@ def teacher_profile():
         phone = request.form['phone']
         subjects = request.form['subjects']
         qualification = request.form['qualification']
+        assigned_classes = request.form.get('assigned_classes', '')
 
         cursor.execute(
             "UPDATE users SET full_name = %s WHERE id = %s",
@@ -1100,13 +1572,13 @@ def teacher_profile():
 
         if existing:
             cursor.execute(
-                "UPDATE teachers SET phone = %s, subjects = %s, qualification = %s WHERE user_id = %s",
-                (phone, subjects, qualification, session['user_id'])
+                "UPDATE teachers SET phone = %s, subjects = %s, qualification = %s, assigned_classes = %s WHERE user_id = %s",
+                (phone, subjects, qualification, assigned_classes, session['user_id'])
             )
         else:
             cursor.execute(
-                "INSERT INTO teachers (user_id, phone, subjects, qualification) VALUES (%s, %s, %s, %s)",
-                (session['user_id'], phone, subjects, qualification)
+                "INSERT INTO teachers (user_id, phone, subjects, qualification, assigned_classes) VALUES (%s, %s, %s, %s, %s)",
+                (session['user_id'], phone, subjects, qualification, assigned_classes)
             )
 
         conn.commit()
@@ -1126,7 +1598,6 @@ def teacher_profile():
         success=success,
         active='profile'
     )
-
 # Teacher Blog
 @app.route('/teacher/blog')
 def teacher_blog():
@@ -1198,7 +1669,7 @@ def send_reset_email(to_email, reset_link):
     <body style="font-family: Arial, sans-serif; padding: 20px;">
         <div style="max-width: 500px; margin: 0 auto; background: #f8faff; padding: 32px; border-radius: 16px;">
             <h2 style="color: #0d1b3e;">Password Reset Request</h2>
-            <p style="color: #4a5a7a;">You requested to reset your MySchoolPortal password.</p>
+            <p style="color: #4a5a7a;">You requested to reset your Assibyaan Islamic Academy Portal password.</p>
             <p style="color: #4a5a7a;">Click the button below to reset your password:</p>
             <a href="{reset_link}"
                style="display:inline-block; padding:14px 32px;
@@ -1213,7 +1684,7 @@ def send_reset_email(to_email, reset_link):
             </p>
             <hr style="border: 1px solid #e8eef8; margin: 20px 0;">
             <p style="color: #7a8aaa; font-size: 12px;">
-                MySchoolPortal — Powered by Jaidatech Ventures
+                Assibyaan Islamic Academy — Powered by Jaidatech Ventures
             </p>
         </div>
     </body>
@@ -1221,9 +1692,9 @@ def send_reset_email(to_email, reset_link):
     """
 
     payload = {
-        "sender": {"name": "MySchoolPortal", "email": MAIL_EMAIL},
+        "sender": {"name": "Assibyaan Islamic Academy", "email": MAIL_EMAIL},
         "to": [{"email": to_email}],
-        "subject": "MySchoolPortal - Password Reset Request",
+        "subject": "Assibyaan Islamic Academy - Password Reset Request",
         "htmlContent": body
     }
 
@@ -1237,47 +1708,78 @@ def send_reset_email(to_email, reset_link):
     except Exception as e:
         print(f"Email error: {e}")
         return False
+
+
 # Forgot Password route
 @app.route('/forgot_password', methods=['GET', 'POST'])
 def forgot_password():
     error = None
     success = None
+    matches = None
 
     if request.method == 'POST':
-        email = request.form['email']
+        if 'select_student' in request.form:
+            # Step 2: guardian picked which child
+            user_id = request.form['select_student']
+            conn = get_connection()
+            cursor = conn.cursor(dictionary=True)
+            cursor.execute("SELECT * FROM users WHERE id = %s", (user_id,))
+            user = cursor.fetchone()
 
-        conn = get_connection()
-        cursor = conn.cursor(dictionary=True)
-        cursor.execute("SELECT * FROM users WHERE email = %s", (email,))
-        user = cursor.fetchone()
-
-        if user:
-            # Generate token
             token = secrets.token_urlsafe(32)
             expires_at = datetime.now() + timedelta(minutes=30)
-
-            # Save token
             cursor.execute(
                 "INSERT INTO password_resets (email, token, expires_at) VALUES (%s, %s, %s)",
-                (email, token, expires_at)
+                (user['email'] or user['admission_number'], token, expires_at)
             )
             conn.commit()
+            conn.close()
 
-            # Send email
-            reset_link = f"https://myschoolportal-mxa1.onrender.com/reset_password/{token}"
-            if send_reset_email(email, reset_link):
-                success = 'Reset link sent! Check your email inbox.'
+            reset_link = f"http://127.0.0.1:5000/reset_password/{token}"
+            if send_reset_email(user['guardian_email'] or user['email'], reset_link):
+                success = f"Reset link sent for {user['full_name']}'s account! Check the email inbox."
             else:
                 error = 'Failed to send email. Please try again.'
+
         else:
-            error = 'Email address not found!'
+            # Step 1: guardian enters email, find matching children OR staff account
+            email = request.form['email']
+            conn = get_connection()
+            cursor = conn.cursor(dictionary=True)
 
-        conn.close()
+            cursor.execute(
+                "SELECT * FROM users WHERE email = %s OR guardian_email = %s",
+                (email, email)
+            )
+            found = cursor.fetchall()
+            conn.close()
 
-    return render_template('forgot_password.html',
-        error=error,
-        success=success
-    )
+            if not found:
+                error = 'No account found with that email address!'
+            elif len(found) == 1:
+                # Single match (teacher/admin, or only one child) - send reset directly
+                user = found[0]
+                conn = get_connection()
+                cursor = conn.cursor()
+                token = secrets.token_urlsafe(32)
+                expires_at = datetime.now() + timedelta(minutes=30)
+                cursor.execute(
+                    "INSERT INTO password_resets (email, token, expires_at) VALUES (%s, %s, %s)",
+                    (user['email'] or user['admission_number'], token, expires_at)
+                )
+                conn.commit()
+                conn.close()
+
+                reset_link = f"http://127.0.0.1:5000/reset_password/{token}"
+                if send_reset_email(email, reset_link):
+                    success = 'Reset link sent! Check your email inbox.'
+                else:
+                    error = 'Failed to send email. Please try again.'
+            else:
+                # Multiple children share this guardian email - let them choose
+                matches = found
+
+    return render_template('forgot_password.html', error=error, success=success, matches=matches)    
 
 # Reset Password route
 @app.route('/reset_password/<token>', methods=['GET', 'POST'])
@@ -1332,6 +1834,36 @@ def reset_password(token):
         token=token
     )
 
+
+
+# School Settings (Current Term)
+@app.route('/admin/settings', methods=['GET', 'POST'])
+def admin_settings():
+    if 'user_id' not in session or session['role'] != 'admin':
+        return redirect(url_for('login'))
+
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    success = None
+
+    if request.method == 'POST':
+        current_term = request.form['current_term']
+        current_session = request.form['current_session']
+        cursor.execute(
+            "UPDATE school_info SET current_term = %s, current_session = %s WHERE id = 1",
+            (current_term, current_session)
+        )
+        conn.commit()
+        success = 'Current term updated!'
+
+    cursor.execute("SELECT * FROM school_info WHERE id = 1")
+    info = cursor.fetchone()
+    conn.close()
+
+    return render_template('admin_settings.html', info=info, success=success, active='settings')
+
+
+
 # Logout route
 @app.route('/logout')
 def logout():
@@ -1339,4 +1871,4 @@ def logout():
     return redirect(url_for('login'))
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(debug=True, host='0.0.0.0', port=5000)

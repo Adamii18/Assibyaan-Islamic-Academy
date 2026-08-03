@@ -1,99 +1,42 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Assibyaan Islamic Academy - Pay Fees</title>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap"
-        rel="stylesheet">
+    <title>Confirm Payment</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <script src="https://js.paystack.co/v1/inline.js"></script>
 </head>
-
 <body>
     <div class="dashboard-container">
         {% include 'sidebar.html' %}
         <div class="main-content">
             <div class="topbar">
-                <h1>💳 Pay School Fees</h1>
+                <h1>💳 Confirm Payment</h1>
                 <div class="user-badge">{{ role|upper }}</div>
             </div>
 
-            <!-- Payment Summary -->
-            <div class="payment-summary">
-                <div class="payment-hero">
-                    <h2>{{ fee.term }} Term Payment</h2>
-                    <p>Session: {{ fee.session }}</p>
-                </div>
-                <div class="payment-details">
-                    <div class="payment-row">
-                        <span>Total Fees</span>
-                        <strong>₦{{ fee.amount|int }}</strong>
-                    </div>
-                    <div class="payment-row">
-                        <span>Amount Paid</span>
-                        <strong class="text-green">₦{{ fee.amount_paid|int }}</strong>
-                    </div>
-                    <div class="payment-row total-row">
-                        <span>Balance Due</span>
-                        <strong class="text-red">₦{{ balance|int }}</strong>
-                    </div>
-                </div>
-
-                {% if balance > 0 %}
-                <div class="payment-form">
-                    <div class="form-group">
-                        <label>Amount to Pay (₦)</label>
-                        <input type="number" id="pay-amount" value="{{ balance|int }}" max="{{ balance|int }}" min="100"
-                            placeholder="Enter amount">
-                    </div>
-                    <button class="btn-pay" onclick="payNow()">
-                        💳 Pay Now with Paystack
-                    </button>
-                </div>
-                {% else %}
-                <div class="payment-complete">
-                    <span>✅</span>
-                    <h3>Fees Fully Paid!</h3>
-                    <p>Your fees for this term are complete.</p>
-                </div>
-                {% endif %}
+            <div class="admin-form-card" style="max-width:480px;">
+                <h3>Payment Summary</h3>
+                <table class="results-table" style="margin-bottom:20px;">
+                    <tbody>
+                        <tr><td><strong>Term</strong></td><td>{{ fee.term }} Term</td></tr>
+                        <tr><td><strong>Session</strong></td><td>{{ fee.session }}</td></tr>
+                        <tr><td><strong>Fee Type</strong></td><td>{{ fee.fee_type|capitalize }}</td></tr>
+                        <tr><td><strong>Amount Owed</strong></td><td>₦{{ balance|int }}</td></tr>
+                        <tr><td><strong>Service Charge</strong></td><td>₦{{ commission|int }}</td></tr>
+                        <tr style="border-top:2px solid #eef7ef;"><td><strong>Total to Pay</strong></td><td><strong style="color:#1a5c2a; font-size:16px;">₦{{ total_charge|int }}</strong></td></tr>
+                    </tbody>
+                </table>
+                <p style="font-size:12px; color:#7a8aaa; margin-bottom:20px;">
+                    You will be redirected to Paystack's secure payment page to complete this transaction.
+                </p>
+                <a href="/pay_confirm/{{ fee.id }}" class="btn-primary" style="display:block; text-align:center; text-decoration:none;">
+                    ✅ Confirm & Proceed to Payment
+                </a>
+                <a href="/fees" style="display:block; text-align:center; margin-top:12px; color:#7a8aaa; font-size:13px;">← Cancel and go back</a>
             </div>
-
         </div>
     </div>
-
-    <script>
-        function payNow() {
-            const amount = document.getElementById('pay-amount').value;
-            if (!amount || amount < 100) {
-                alert('Please enter a valid amount!');
-                return;
-            }
-
-            const handler = PaystackPop.setup({
-                key: '{{ public_key }}',
-                email: '{{ email }}',
-                amount: amount * 100, // Paystack uses kobo
-                currency: 'NGN',
-                ref: 'MSP_' + Math.floor(Math.random() * 1000000000),
-                metadata: {
-                    fee_id: '{{ fee.id }}',
-                    student_name: '{{ name }}'
-                },
-                callback: function (response) {
-                    // Verify payment on server
-                    window.location.href = '/verify_payment?reference=' + response.reference + '&fee_id={{ fee.id }}&amount=' + amount;
-                },
-                onClose: function () {
-                    alert('Payment window closed.');
-                }
-            });
-            handler.openIframe();
-        }
-    </script>
 </body>
-
 </html>

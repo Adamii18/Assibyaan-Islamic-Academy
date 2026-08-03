@@ -17,7 +17,29 @@
         <!-- Sidebar -->
         {% include 'sidebar.html' %}
 
-        
+        <div class="admin-form-card" style="margin-bottom:24px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+        <div>
+            <p style="font-size:11px; color:#7a8aaa; text-transform:uppercase; letter-spacing:1px;">Admission No.</p>
+            <p style="font-size:16px; font-weight:700; color:#0d1b3e;">{{ student.admission_number or 'Pending' }}</p>
+        </div>
+        <div>
+            <p style="font-size:11px; color:#7a8aaa; text-transform:uppercase; letter-spacing:1px;">Class</p>
+            <p style="font-size:16px; font-weight:700; color:#0d1b3e;">{{ student.class }} — {{ student.section }}</p>
+        </div>
+        <div>
+            <p style="font-size:11px; color:#7a8aaa; text-transform:uppercase; letter-spacing:1px;">{{ current_term }} Term Average</p>
+            <p style="font-size:16px; font-weight:700; color:#1a5c2a;">{{ average }}% ({{ subjects_count }} subjects)</p>
+        </div>
+        <div>
+            <p style="font-size:11px; color:#7a8aaa; text-transform:uppercase; letter-spacing:1px;">Outstanding Balance</p>
+            <p style="font-size:16px; font-weight:700; color:{% if total_balance > 0 %}#cc0000{% else %}#00aa44{% endif %};">
+                ₦{{ total_balance|int }}
+            </p>
+        </div>
+    </div>
+</div>
+
         <!-- Main Content -->
         <div class="main-content">
             <div class="topbar">
@@ -80,13 +102,7 @@
                         <p>Check payment status</p>
                     </div>
                 </div>
-                <div class="stat-card green" onclick="window.location='/cbt'">
-                    <div class="stat-icon">📝</div>
-                    <div class="stat-info">
-                        <h3>CBT</h3>
-                        <p>Take online tests</p>
-                    </div>
-                </div>
+                
                 <div class="stat-card red" onclick="window.location='/blog'">
                     <div class="stat-icon">📰</div>
                     <div class="stat-info">

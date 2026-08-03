@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MySchoolPortal - About</title>
+    <title>Assibyan_Islamic_Academy - About</title>
     <link
         href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap"
         rel="stylesheet">
@@ -17,15 +17,17 @@
         <!-- Sidebar -->
         <div class="sidebar">
             <div class="logo">
-                <div class="logo-icon">
-                    <div class="hex">🎓</div>
-                </div>
-                <div class="logo-text">
-                    <span class="brand-my">My</span>
-                    <span class="brand-school">School</span>
-                    <span class="brand-portal">Portal</span>
-                </div>
-            </div>
+        <div class="logo-icon">
+            <div class="hex"><img src="{{ url_for('static', filename='uploads/assibyaan_logo.png') }}" 
+     style="width:44px;height:44px;object-fit:contain;"></div>
+        </div>
+        <div class="logo-text">
+            <span class="brand-Arabic">أكادمية الصبيان الإسلامية</span>
+            <span class="brand-my">ASSIBYAAN</span>
+            <span class="brand-school">ISLAMIC</span>
+            <span class="brand-portal">ACADEMY</span>
+        </div>
+    </div>
 
             <!-- Side Bar -->
             {% include 'sidebar.html' %}S
@@ -40,7 +42,9 @@
 
             <!-- School Hero -->
             <div class="about-hero">
-                <div class="hex about-hex">🎓</div>
+                <div class="school-logo-badge large">
+    <img src="{{ url_for('static', filename='uploads/assibyaan_logo.png') }}">
+</div>
                 <h2>{{ info.school_name }}</h2>
                 <p>Est. {{ info.founded_year }} · Kaduna, Nigeria 🇳🇬</p>
             </div>

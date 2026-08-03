@@ -8,12 +8,15 @@
 <div class="sidebar">
     <div class="logo">
         <div class="logo-icon">
-            <div class="hex">🎓</div>
+            <div class="school-logo-badge small">
+                <img src="{{ url_for('static', filename='uploads/assibyaan_logo.png') }}">
+            </div>
         </div>
         <div class="logo-text">
-            <span class="brand-my">My School</span>
-            <span class="brand-school">Jaidatech</span>
-            <span class="brand-portal">Ventures</span>
+            <span class="brand-Arabic"  style="font-size: 30px;">أكادمية الصبيان الإسلامية</span>
+            <span class="brand-my"  style="font-size: 28px;">ASSIBYAAN</span>
+            <span class="brand-school"  style="font-size: 25px;">ISLAMIC</span>
+            <span class="brand-portal"  style="font-size: 22px;">ACADEMY</span>
         </div>
     </div>
 
@@ -23,11 +26,14 @@
         <a href="/admin" class="nav-item {% if active == 'dashboard' %}active{% endif %}">🏠 Dashboard</a>
         <a href="/admin/students" class="nav-item {% if active == 'students' %}active{% endif %}">👥 All Members</a>
         <a href="/admin/fees" class="nav-item {% if active == 'fees' %}active{% endif %}">💰 Fees</a>
+        <a href="/admin/bulk_fees" class="nav-item {% if active == 'bulk_fees' %}active{% endif %}">💵 Fee Schedule</a>
+        <a href="/admin/comments" class="nav-item {% if active == 'comments' %}active{% endif %}">🖋️ Principal's Comments</a>
         <a href="/admin/blog" class="nav-item {% if active == 'blog' %}active{% endif %}">📰 Blog</a>
         <a href="/admin/notifications" class="nav-item {% if active == 'notifications' %}active{% endif %}">🔔
             Notifications</a>
         <a href="/admin/blog/view" class="nav-item {% if active == 'blogview' %}active{% endif %}">👁️ View Blog</a>
         <a href="/admin/about" class="nav-item {% if active == 'about' %}active{% endif %}">ℹ️ About</a>
+        <a href="/admin/settings" class="nav-item {% if active == 'settings' %}active{% endif %}">⚙️ Settings</a>
         
     </nav>
 

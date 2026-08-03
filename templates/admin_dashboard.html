@@ -16,6 +16,11 @@
 
         {% include 'admin_sidebar.html' %}
 
+        <div class="admin-form-card" style="margin-bottom:24px;">
+        <p style="font-size:11px; color:#7a8aaa; text-transform:uppercase; letter-spacing:1px;">Total Outstanding Fees (All Students)</p>
+        <p style="font-size:24px; font-weight:900; color:{% if total_owed > 0 %}#cc0000{% else %}#00aa44{% endif %};">₦{{ total_owed|int }}</p>
+        </div>
+
         <!-- Main Content -->
         <div class="main-content">
             <div class="topbar">

@@ -1,615 +1,214 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Report Card - {{ student.full_name }}</title>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Outfit',sans-serif; background:#f0f4ff; padding:20px; }
+        .print-btn { display:flex; justify-content:center; gap:16px; margin-bottom:24px; }
+        .print-btn button { padding:12px 32px; background:linear-gradient(135deg,#1a5c2a,#0f3d1c); color:white; border:none; border-radius:12px; font-size:15px; font-weight:600; cursor:pointer; }
+        .print-btn a { padding:12px 32px; background:#eef7ef; color:#1a5c2a; border-radius:12px; font-size:15px; font-weight:600; text-decoration:none; }
 
-        body {
-            font-family: 'Outfit', sans-serif;
-            background: #f0f4ff;
-            padding: 20px;
-        }
+        .report-card { background:white; max-width:900px; margin:0 auto; border-radius:16px; overflow:hidden; box-shadow:0 8px 40px #0d1b3e22; border:3px solid #1a5c2a; }
 
-        .print-btn {
-            display: flex;
-            justify-content: center;
-            gap: 16px;
-            margin-bottom: 24px;
-        }
+        .card-header { background:linear-gradient(135deg,#1a5c2a,#0f3d1c); padding:24px 32px; display:flex; align-items:center; gap:20px; color:white; }
+        .school-logo { width:70px; height:70px; border-radius:8px; background:white; padding:4px; }
+        .school-logo img { width:100%; height:100%; object-fit:contain; }
+        .school-details { flex:1; text-align:center; }
+        .school-details h1 { font-family:'Playfair Display',serif; font-size:22px; }
+        .school-details p { color:#cde8d0; font-size:11px; margin-top:2px; }
+        .report-title { background:#f5c532; color:#0f3d1c; padding:5px 18px; border-radius:20px; font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; display:inline-block; margin-top:8px; }
 
-        .print-btn button {
-            padding: 12px 32px;
-            background: linear-gradient(135deg, #0d1b3e, #102a5c);
-            color: white;
-            border: none;
-            border-radius: 12px;
-            font-family: 'Outfit', sans-serif;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-        }
+        .student-info { display:grid; grid-template-columns:auto 1fr; gap:20px; padding:20px 32px; border-bottom:2px solid #eef7ef; align-items:center; }
+        .student-passport { width:80px; height:90px; border-radius:6px; object-fit:cover; border:3px solid #1a5c2a; }
+        .student-passport-placeholder { width:80px; height:90px; border-radius:6px; background:linear-gradient(135deg,#1a5c2a,#0f3d1c); display:flex; align-items:center; justify-content:center; font-size:36px; color:white; border:3px solid #1a5c2a; }
+        .student-details { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+        .detail-item label { font-size:9px; letter-spacing:1px; text-transform:uppercase; color:#7a8aaa; display:block; margin-bottom:3px; }
+        .detail-item p { font-size:13px; font-weight:600; color:#0d1b3e; }
 
-        .print-btn a {
-            padding: 12px 32px;
-            background: #f0f4ff;
-            color: #0d1b3e;
-            border-radius: 12px;
-            font-family: 'Outfit', sans-serif;
-            font-size: 15px;
-            font-weight: 600;
-            text-decoration: none;
-        }
+        .results-section { padding:20px 32px; }
+        .results-section h3 { font-family:'Playfair Display',serif; font-size:15px; color:#0f3d1c; margin-bottom:12px; padding-bottom:6px; border-bottom:2px solid #eef7ef; }
+        table { width:100%; border-collapse:collapse; font-size:12px; }
+        th { background:#1a5c2a; color:white; padding:8px 10px; text-align:center; font-size:10px; }
+        th:first-child { text-align:left; }
+        td { padding:8px 10px; border-bottom:1px solid #eef7ef; text-align:center; color:#0d1b3e; }
+        td:first-child { text-align:left; font-weight:600; }
+        tr:nth-child(even) td { background:#f8faff; }
+        .grade-A{color:#00aa44;font-weight:700;} .grade-B{color:#1a5c2a;font-weight:700;} .grade-C{color:#cc8800;font-weight:700;}
+        .grade-D{color:#cc5500;font-weight:700;} .grade-E{color:#cc2200;font-weight:700;} .grade-F{color:#cc0000;font-weight:700;}
 
-        /* ── REPORT CARD ── */
-        .report-card {
-            background: white;
-            max-width: 800px;
-            margin: 0 auto;
-            border-radius: 16px;
-            overflow: hidden;
-            box-shadow: 0 8px 40px #0d1b3e22;
-        }
+        .grade-key { padding:12px 32px; background:#f8faff; border-top:2px solid #eef7ef; border-bottom:2px solid #eef7ef; }
+        .grade-scale { display:flex; gap:12px; flex-wrap:wrap; }
+        .grade-scale-item { font-size:10px; color:#4a5a7a; background:white; padding:3px 10px; border-radius:20px; border:1px solid #eef7ef; }
 
-        /* Header */
-        .card-header {
-            background: linear-gradient(135deg, #0d1b3e, #102a5c);
-            padding: 32px;
-            display: flex;
-            align-items: center;
-            gap: 24px;
-            color: white;
-        }
+        .summary-section { padding:16px 32px; display:grid; grid-template-columns:repeat(5,1fr); gap:12px; border-bottom:2px solid #eef7ef; }
+        .summary-box { text-align:center; background:#f8faff; border-radius:10px; padding:12px; }
+        .summary-box label { font-size:9px; letter-spacing:1px; text-transform:uppercase; color:#7a8aaa; display:block; margin-bottom:4px; }
+        .summary-box p { font-family:'Playfair Display',serif; font-size:18px; font-weight:700; color:#0d1b3e; }
 
-        .school-logo {
-            width: 80px;
-            height: 80px;
-            background: linear-gradient(145deg, #1a5ce6, #0d3fa8);
-            clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 36px;
-            flex-shrink: 0;
-        }
+        .behavior-section { padding:20px 32px; }
+        .behavior-section h3 { font-family:'Playfair Display',serif; font-size:15px; color:#0f3d1c; margin-bottom:12px; padding-bottom:6px; border-bottom:2px solid #eef7ef; }
+        .behavior-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px 16px; font-size:11px; }
+        .behavior-item { display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px dashed #eef7ef; }
+        .behavior-item span:last-child { font-weight:700; color:#1a5c2a; }
 
-        .school-details {
-            flex: 1;
-            text-align: center;
-        }
+        .comments-section { padding:16px 32px; display:grid; grid-template-columns:repeat(2,1fr); gap:16px; border-bottom:2px solid #eef7ef; }
+        .comment-box { background:#f8faff; border-radius:10px; padding:14px; }
+        .comment-box label { font-size:9px; letter-spacing:1px; text-transform:uppercase; color:#7a8aaa; display:block; margin-bottom:6px; }
+        .comment-box p { font-size:12px; color:#0d1b3e; line-height:1.5; min-height:32px; }
+        .signature-line { border-top:1px solid #0d1b3e; margin-top:12px; padding-top:3px; font-size:10px; color:#7a8aaa; text-align:center; }
 
-        .school-details h1 {
-            font-family: 'Playfair Display', serif;
-            font-size: 26px;
-            margin-bottom: 4px;
-        }
+        .resumption-section { padding:14px 32px; background:linear-gradient(135deg,#1a5c2a,#0f3d1c); color:white; text-align:center; }
+        .resumption-section p { font-size:11px; color:#cde8d0; margin-bottom:3px; }
+        .resumption-section h3 { font-family:'Playfair Display',serif; font-size:17px; color:#f5c532; }
 
-        .school-details p {
-            color: #7aaaffcc;
-            font-size: 13px;
-            margin-bottom: 2px;
-        }
+        .card-footer { padding:12px 32px; text-align:center; font-size:10px; color:#7a8aaa; border-top:2px solid #eef7ef; }
 
-        .report-title {
-            background: #f5c532;
-            color: #0d1b3e;
-            padding: 6px 20px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            display: inline-block;
-            margin-top: 8px;
-        }
-
-        /* Student Info */
-        .student-info {
-            display: grid;
-            grid-template-columns: auto 1fr;
-            gap: 24px;
-            padding: 24px 32px;
-            border-bottom: 2px solid #f0f4ff;
-            align-items: center;
-        }
-
-        .student-passport {
-            width: 90px;
-            height: 100px;
-            border-radius: 8px;
-            object-fit: cover;
-            border: 3px solid #1a5ce6;
-        }
-
-        .student-passport-placeholder {
-            width: 90px;
-            height: 100px;
-            border-radius: 8px;
-            background: linear-gradient(135deg, #1a5ce6, #0d3fa8);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 40px;
-            border: 3px solid #1a5ce6;
-        }
-
-        .student-details {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 16px;
-        }
-
-        .detail-item label {
-            font-size: 10px;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            color: #7a8aaa;
-            display: block;
-            margin-bottom: 4px;
-        }
-
-        .detail-item p {
-            font-size: 14px;
-            font-weight: 600;
-            color: #0d1b3e;
-        }
-
-        /* Term Info */
-        .term-info {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 0;
-            border-bottom: 2px solid #f0f4ff;
-        }
-
-        .term-item {
-            padding: 16px 24px;
-            border-right: 1px solid #f0f4ff;
-            text-align: center;
-        }
-
-        .term-item:last-child {
-            border-right: none;
-        }
-
-        .term-item label {
-            font-size: 10px;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            color: #7a8aaa;
-            display: block;
-            margin-bottom: 4px;
-        }
-
-        .term-item p {
-            font-size: 13px;
-            font-weight: 700;
-            color: #0d1b3e;
-        }
-
-        /* Results Table */
-        .results-section {
-            padding: 24px 32px;
-        }
-
-        .results-section h3 {
-            font-family: 'Playfair Display', serif;
-            font-size: 16px;
-            color: #0d1b3e;
-            margin-bottom: 16px;
-            padding-bottom: 8px;
-            border-bottom: 2px solid #f0f4ff;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13px;
-        }
-
-        th {
-            background: #0d1b3e;
-            color: white;
-            padding: 10px 12px;
-            text-align: center;
-            font-size: 11px;
-            letter-spacing: 0.5px;
-        }
-
-        th:first-child {
-            text-align: left;
-            border-radius: 0;
-        }
-
-        td {
-            padding: 10px 12px;
-            border-bottom: 1px solid #f0f4ff;
-            text-align: center;
-            color: #0d1b3e;
-        }
-
-        td:first-child {
-            text-align: left;
-            font-weight: 600;
-        }
-
-        tr:nth-child(even) td {
-            background: #f8faff;
-        }
-
-        .grade-A {
-            color: #00aa44;
-            font-weight: 700;
-        }
-
-        .grade-B {
-            color: #1a5ce6;
-            font-weight: 700;
-        }
-
-        .grade-C {
-            color: #cc8800;
-            font-weight: 700;
-        }
-
-        .grade-D {
-            color: #cc5500;
-            font-weight: 700;
-        }
-
-        .grade-E {
-            color: #cc2200;
-            font-weight: 700;
-        }
-
-        .grade-F {
-            color: #cc0000;
-            font-weight: 700;
-        }
-
-        /* Grade Key */
-        .grade-key {
-            padding: 16px 32px;
-            background: #f8faff;
-            border-top: 2px solid #f0f4ff;
-            border-bottom: 2px solid #f0f4ff;
-        }
-
-        .grade-key h4 {
-            font-size: 11px;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            color: #7a8aaa;
-            margin-bottom: 10px;
-        }
-
-        .grade-scale {
-            display: flex;
-            gap: 16px;
-            flex-wrap: wrap;
-        }
-
-        .grade-scale-item {
-            font-size: 11px;
-            color: #4a5a7a;
-            background: white;
-            padding: 4px 12px;
-            border-radius: 20px;
-            border: 1px solid #e8eef8;
-        }
-
-        /* Summary */
-        .summary-section {
-            padding: 20px 32px;
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 16px;
-            border-bottom: 2px solid #f0f4ff;
-        }
-
-        .summary-box {
-            text-align: center;
-            background: #f8faff;
-            border-radius: 12px;
-            padding: 16px;
-        }
-
-        .summary-box label {
-            font-size: 10px;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            color: #7a8aaa;
-            display: block;
-            margin-bottom: 6px;
-        }
-
-        .summary-box p {
-            font-family: 'Playfair Display', serif;
-            font-size: 22px;
-            font-weight: 700;
-            color: #0d1b3e;
-        }
-
-        /* Comments */
-        .comments-section {
-            padding: 20px 32px;
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 20px;
-            border-bottom: 2px solid #f0f4ff;
-        }
-
-        .comment-box {
-            background: #f8faff;
-            border-radius: 12px;
-            padding: 16px;
-        }
-
-        .comment-box label {
-            font-size: 10px;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            color: #7a8aaa;
-            display: block;
-            margin-bottom: 8px;
-        }
-
-        .comment-box p {
-            font-size: 13px;
-            color: #0d1b3e;
-            line-height: 1.6;
-            min-height: 40px;
-        }
-
-        .signature-line {
-            border-top: 1px solid #0d1b3e;
-            margin-top: 16px;
-            padding-top: 4px;
-            font-size: 11px;
-            color: #7a8aaa;
-            text-align: center;
-        }
-
-        /* Resumption */
-        .resumption-section {
-            padding: 16px 32px;
-            background: linear-gradient(135deg, #0d1b3e, #102a5c);
-            color: white;
-            text-align: center;
-        }
-
-        .resumption-section p {
-            font-size: 13px;
-            color: #7aaaffcc;
-            margin-bottom: 4px;
-        }
-
-        .resumption-section h3 {
-            font-family: 'Playfair Display', serif;
-            font-size: 20px;
-            color: #f5c532;
-        }
-
-        /* Footer */
-        .card-footer {
-            padding: 16px 32px;
-            text-align: center;
-            font-size: 11px;
-            color: #7a8aaa;
-            border-top: 2px solid #f0f4ff;
-        }
-
-        /* Print Styles */
         @media print {
-            body {
-                background: white;
-                padding: 0;
-            }
-
-            .print-btn {
-                display: none;
-            }
-
-            .report-card {
-                box-shadow: none;
-                border-radius: 0;
-                max-width: 100%;
-            }
+            body { background:white; padding:0; }
+            .print-btn { display:none; }
+            .report-card { box-shadow:none; max-width:100%; }
         }
     </style>
 </head>
-
 <body>
-
-    <!-- Print Buttons -->
     <div class="print-btn">
         <a href="/results">← Back to Results</a>
         <button onclick="window.print()">🖨️ Print / Save as PDF</button>
     </div>
 
-    <!-- Report Card -->
     <div class="report-card">
-
-        <!-- Header -->
         <div class="card-header">
-            <div class="school-logo">🎓</div>
+            <div class="school-logo"><img src="{{ url_for('static', filename='uploads/assibyaan_logo.png') }}"></div>
             <div class="school-details">
                 <h1>{{ info.school_name }}</h1>
                 <p>{{ info.address }}</p>
                 <p>📞 {{ info.phone }} | ✉️ {{ info.email }}</p>
-                <span class="report-title">Student Report Card</span>
+                <span class="report-title">{{ student.section }} Section Report Card</span>
             </div>
-            <div class="school-logo" style="visibility:hidden;"></div>
+            <div style="width:70px;"></div>
         </div>
 
-        <!-- Student Info -->
         <div class="student-info">
             {% if student.passport and student.passport != 'default.png' %}
-            <img src="{{ url_for('static', filename='uploads/' + student.passport) }}" class="student-passport"
-                alt="Passport">
+            <img src="{{ url_for('static', filename='uploads/' + student.passport) }}" class="student-passport">
             {% else %}
             <div class="student-passport-placeholder">👤</div>
             {% endif %}
-
             <div class="student-details">
-                <div class="detail-item">
-                    <label>Student Name</label>
-                    <p>{{ student.full_name }}</p>
-                </div>
-                <div class="detail-item">
-                    <label>Student ID</label>
-                    <p>MSP/{{ '%04d'|format(student.id) }}</p>
-                </div>
-                <div class="detail-item">
-                    <label>Term</label>
-                    <p>{{ term }} Term</p>
-                </div>
-                <div class="detail-item">
-                    <label>Session</label>
-                    <p>{{ academic_session }}</p>
-                </div>
-                <div class="detail-item">
-                    <label>Class Position</label>
-                    <p>{{ position }}</p>
-                </div>
-                <div class="detail-item">
-                    <label>Average Score</label>
-                    <p>{{ average }}%</p>
-                </div>
+                <div class="detail-item"><label>Name</label><p>{{ student.full_name }}</p></div>
+                <div class="detail-item"><label>Class</label><p>{{ student.class }}</p></div>
+                <div class="detail-item"><label>Section</label><p>{{ student.section }}</p></div>
+                <div class="detail-item"><label>House</label><p>{{ student.house or 'N/A' }}</p></div>
+                <div class="detail-item"><label>Term</label><p>{{ term }} Term</p></div>
+                <div class="detail-item"><label>Session</label><p>{{ academic_session }}</p></div>
+                <div class="detail-item"><label>No. in Class</label><p>{{ number_in_class }}</p></div>
+                
             </div>
         </div>
 
-        <!-- Term Info -->
-        <div class="term-info">
-            <div class="term-item">
-                <label>Term Opened</label>
-                <p>{{ term_info.resumption_date.strftime('%d %b %Y') if term_info else 'N/A' }}</p>
-            </div>
-            <div class="term-item">
-                <label>Next Resumption</label>
-                <p>{{ term_info.next_resumption.strftime('%d %b %Y') if term_info else 'N/A' }}</p>
-            </div>
-            <div class="term-item">
-                <label>School Days</label>
-                <p>{{ term_info.school_days if term_info else 'N/A' }}</p>
-            </div>
-            <div class="term-item">
-                <label>Principal</label>
-                <p>{{ info.principal_name }}</p>
-            </div>
-        </div>
-
-        <!-- Results Table -->
         <div class="results-section">
             <h3>📊 Academic Performance</h3>
             <table>
                 <thead>
                     <tr>
-                        <th>Subject</th>
-                        <th>CA (20)</th>
-                        <th>Test (20)</th>
-                        <th>Exam (60)</th>
-                        <th>Total (100)</th>
-                        <th>Grade</th>
-                        <th>Remark</th>
+                        <th>Subject</th><th>CA1 (20)</th><th>CA2 (20)</th><th>Exam (60)</th>
+                        <th>Total (100)</th><th>Grade</th><th>Remark</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for r in results %}
                     <tr>
                         <td>{{ r.subject }}</td>
-                        <td>{{ r.ca_score }}</td>
-                        <td>{{ r.test_score }}</td>
+                        <td>{{ r.ca1_score }}</td>
+                        <td>{{ r.ca2_score }}</td>
                         <td>{{ r.exam_score }}</td>
                         <td><strong>{{ r.total_score }}</strong></td>
                         <td class="grade-{{ r.grade }}">{{ r.grade }}</td>
                         <td>
-                            {% if r.total_score >= 75 %}Excellent
-                            {% elif r.total_score >= 65 %}Very Good
-                            {% elif r.total_score >= 55 %}Good
+                            {% if r.total_score >= 75 %}Distinction
+                            {% elif r.total_score >= 65 %}Credit
+                            {% elif r.total_score >= 55 %}Credit
                             {% elif r.total_score >= 45 %}Pass
-                            {% elif r.total_score >= 35 %}Poor
+                            {% elif r.total_score >= 35 %}Pass
                             {% else %}Fail
                             {% endif %}
                         </td>
                     </tr>
+                    {% else %}
+                    <tr><td colspan="7" style="text-align:center;color:#7a8aaa;">No results recorded yet.</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
 
-        <!-- Grade Key -->
         <div class="grade-key">
-            <h4>Grading Scale</h4>
             <div class="grade-scale">
-                <span class="grade-scale-item">A: 75-100 — Excellent</span>
-                <span class="grade-scale-item">B: 65-74 — Very Good</span>
-                <span class="grade-scale-item">C: 55-64 — Good</span>
-                <span class="grade-scale-item">D: 45-54 — Pass</span>
-                <span class="grade-scale-item">E: 35-44 — Poor</span>
-                <span class="grade-scale-item">F: 0-34 — Fail</span>
+                <span class="grade-scale-item">A: 75-100 Distinction</span>
+                <span class="grade-scale-item">B: 65-74 Credit</span>
+                <span class="grade-scale-item">C: 55-64 Credit</span>
+                <span class="grade-scale-item">D: 45-54 Pass</span>
+                <span class="grade-scale-item">E: 35-44 Pass</span>
+                <span class="grade-scale-item">F: 0-34 Fail</span>
             </div>
         </div>
 
-        <!-- Summary -->
         <div class="summary-section">
-            <div class="summary-box">
-                <label>Total Subjects</label>
-                <p>{{ results|length }}</p>
-            </div>
-            <div class="summary-box">
-                <label>Total Score</label>
-                <p>{{ results|sum(attribute='total_score')|int }}</p>
-            </div>
-            <div class="summary-box">
-                <label>Average</label>
-                <p>{{ average }}%</p>
-            </div>
-            <div class="summary-box">
-                <label>Position</label>
-                <p>{{ position }}</p>
-            </div>
+            <div class="summary-box"><label>Subjects</label><p>{{ results|length }}</p></div>
+            <div class="summary-box"><label>Grand Total</label><p>{{ grand_total }}</p></div>
+            <div class="summary-box"><label>Average</label><p>{{ average }}%</p></div>
+            <div class="summary-box"><label>No. in Class</label><p>{{ number_in_class }}</p></div>
         </div>
 
-        <!-- Comments -->
+        {% if behavior %}
+        <div class="behavior-section">
+            <h3>🎯 Behaviors & Physical Abilities</h3>
+            <div class="behavior-grid">
+                <div class="behavior-item"><span>Punctuality</span><span>{{ behavior.punctuality }}</span></div>
+                <div class="behavior-item"><span>Class Attendance</span><span>{{ behavior.class_attendance }}</span></div>
+                <div class="behavior-item"><span>Assignment</span><span>{{ behavior.carrying_out_assignment }}</span></div>
+                <div class="behavior-item"><span>Neatness</span><span>{{ behavior.neatness }}</span></div>
+                <div class="behavior-item"><span>Politeness</span><span>{{ behavior.politeness }}</span></div>
+                <div class="behavior-item"><span>Relationship w/ Staff</span><span>{{ behavior.relationship_with_staff }}</span></div>
+                <div class="behavior-item"><span>Attentiveness</span><span>{{ behavior.attentiveness }}</span></div>
+                <div class="behavior-item"><span>Initiative</span><span>{{ behavior.initiative }}</span></div>
+                <div class="behavior-item"><span>Emotional Stability</span><span>{{ behavior.emotional_stability }}</span></div>
+                <div class="behavior-item"><span>Attitude to Study</span><span>{{ behavior.attitude_to_study }}</span></div>
+                <div class="behavior-item"><span>Attitude to School</span><span>{{ behavior.attitude_to_school }}</span></div>
+                <div class="behavior-item"><span>Attitude to Property</span><span>{{ behavior.attitude_to_property }}</span></div>
+                <div class="behavior-item"><span>Clubs & Societies</span><span>{{ behavior.club_and_societies }}</span></div>
+                <div class="behavior-item"><span>Games & Sports</span><span>{{ behavior.game_and_sports }}</span></div>
+                <div class="behavior-item"><span>Manual Skill</span><span>{{ behavior.manual_skill }}</span></div>
+                <div class="behavior-item"><span>Handwriting</span><span>{{ behavior.handwriting }}</span></div>
+                <div class="behavior-item"><span>Times Present</span><span>{{ behavior.times_present }}</span></div>
+                <div class="behavior-item"><span>Times Absent</span><span>{{ behavior.times_absent }}</span></div>
+            </div>
+        </div>
+        {% endif %}
+
         <div class="comments-section">
             <div class="comment-box">
-                <label>Class Teacher's Comment</label>
-                <p>{{ results[0].teacher_comment if results and results[0].teacher_comment else 'Keep up the good work!'
-                    }}</p>
+                <label>Form Teacher's Comment</label>
+                <p>{{ behavior.form_teacher_comment if behavior and behavior.form_teacher_comment else 'Keep up the good work!' }}</p>
                 <div class="signature-line">Class Teacher's Signature</div>
             </div>
             <div class="comment-box">
-                <label>Principal's Comment</label>
-                <p>{{ results[0].principal_comment if results and results[0].principal_comment else 'Well done! Continue
-                    to strive for excellence.' }}</p>
+                <label>House Master/Mistress Comment</label>
+                <p>{{ behavior.house_master_comment if behavior and behavior.house_master_comment else 'Well done!' }}</p>
                 <div class="signature-line">Principal's Signature & Stamp</div>
             </div>
         </div>
 
-        <!-- Resumption -->
         <div class="resumption-section">
             <p>Next Term Resumption Date</p>
             <h3>{{ term_info.next_resumption.strftime('%A, %d %B %Y') if term_info else 'To be announced' }}</h3>
         </div>
 
-        <!-- Footer -->
         <div class="card-footer">
-            <p>This report card was generated by MySchoolPortal — Powered by Jaidatech Ventures | {{ info.phone }}</p>
-        </div>
-
+<p>{{ info.school_name }} — Official Report Card | {{ info.phone }} | {{ info.email }}</p>
+<p style="margin-top:2px; font-size:9px; opacity:0.7;">Powered by Jaidatech Ventures — jaidatechventures@gmail.com</p>        </div>
     </div>
-
 </body>
-
-</html>  
+</html>

@@ -8,20 +8,24 @@
 <div class="sidebar">
     <div class="logo">
         <div class="logo-icon">
-            <div class="hex">🎓</div>
+            <div class="school-logo-badge small">
+                <img src="{{ url_for('static', filename='uploads/assibyaan_logo.png') }}">
+            </div>
         </div>
         <div class="logo-text">
-            <span class="brand-my">My School</span>
-            <span class="brand-school">Jaidatech</span>
-            <span class="brand-portal">Ventures</span>
+            <span class="brand-Arabic"  style="font-size: 30px;">أكادمية الصبيان الإسلامية</span>
+            <span class="brand-my"  style="font-size: 28px;">ASSIBYAAN</span>
+            <span class="brand-school"  style="font-size: 25px;">ISLAMIC</span>
+            <span class="brand-portal"  style="font-size: 22px;">ACADEMY</span>
         </div>
     </div>
 
     <nav class="sidebar-nav">
         <a href="/dashboard" class="nav-item {% if active == 'dashboard' %}active{% endif %}">🏠 Dashboard</a>
+        <a href="/profile" class="nav-item {% if active == 'profile' %}active{% endif %}">👤 My Profile</a>
         <a href="/results" class="nav-item {% if active == 'results' %}active{% endif %}">📊 Results</a>
         <a href="/fees" class="nav-item {% if active == 'fees' %}active{% endif %}">💰 School Fees</a>
-        <a href="/cbt" class="nav-item {% if active == 'cbt' %}active{% endif %}">📝 CBT</a>
+        <a href="/my_teachers" class="nav-item {% if active == 'my_teachers' %}active{% endif %}">👨‍🏫 My Teachers</a>
         <a href="/blog" class="nav-item {% if active == 'blog' %}active{% endif %}">📰 School Blog</a>
         <a href="/about" class="nav-item {% if active == 'about' %}active{% endif %}">ℹ️ About</a>
         <a href="/faqs" class="nav-item {% if active == 'faqs' %}active{% endif %}">💬 FAQs</a>

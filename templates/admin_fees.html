@@ -47,6 +47,15 @@
                             <label>Session</label>
                             <input type="text" name="session" placeholder="e.g 2024/2025" required>
                         </div>
+
+                        <div class="form-group">
+                            <label>Fee Type</label>
+                            <select name="fee_type" required>
+                                <option value="school">School Fee</option>
+                                <option value="exam">Exam Fee</option>
+                            </select>
+                        </div>
+
                         <div class="form-group">
                             <label>Total Amount (₦)</label>
                             <input type="number" name="amount" placeholder="e.g 50000" required>
@@ -73,6 +82,7 @@
                             <th>Student</th>
                             <th>Term</th>
                             <th>Session</th>
+                            <th>Type</th>
                             <th>Amount</th>
                             <th>Paid</th>
                             <th>Balance</th>
@@ -86,18 +96,18 @@
                             <td>{{ f.full_name }}</td>
                             <td>{{ f.term }}</td>
                             <td>{{ f.session }}</td>
+                            <td>{{ f.fee_type|capitalize }}</td>
                             <td>₦{{ f.amount|int }}</td>
                             <td>₦{{ f.amount_paid|int }}</td>
                             <td>₦{{ (f.amount - f.amount_paid)|int }}</td>
                             <td><span class="status-badge status-{{ f.status }}">{{ f.status|upper }}</span></td>
                             <td>
-                                <span class="status-badge status-{{ f.status }}">{{ f.status|upper }}</span>
                                 <a href="/admin/fees/delete/{{ f.id }}" onclick="return confirm('Delete this record?')" class="btn-delete">🗑️</a>                       
                             </td>
                         </tr>
                         {% else %}
                         <tr>
-                            <td colspan="8" class="no-data">No fee records found.</td>
+                            <td colspan="9" class="no-data">No fee records found.</td>
                         </tr>
                         {% endfor %}
                     </tbody>

@@ -3,4 +3,7 @@ flask-mail
 mysql-connector-python
 bcrypt
 requests
-gunicorn
+gunicornnetstat -ano | findstr :5000
+Stop-Process -Id <PID> -Force
+python app.py
+python-dotenv

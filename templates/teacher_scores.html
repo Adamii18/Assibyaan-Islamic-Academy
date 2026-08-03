@@ -34,43 +34,53 @@
                             <label>Filter by Class</label>
                             <select name="class_filter" onchange="this.form.submit()">
                                 <option value="">All Classes</option>
-                                <option value="JSS1" {% if class_filter=='JSS1' %}selected{% endif %}>JSS 1</option>
-                                <option value="JSS2" {% if class_filter=='JSS2' %}selected{% endif %}>JSS 2</option>
-                                <option value="JSS3" {% if class_filter=='JSS3' %}selected{% endif %}>JSS 3</option>
-                                <option value="SS1" {% if class_filter=='SS1' %}selected{% endif %}>SS 1</option>
-                                <option value="SS2" {% if class_filter=='SS2' %}selected{% endif %}>SS 2</option>
-                                <option value="SS3" {% if class_filter=='SS3' %}selected{% endif %}>SS 3</option>
+                                <option value="Play Pen 1" {% if class_filter == 'Play Pen 1' %}selected{% endif %}>Play Pen 1</option>
+                                <option value="Play Pen 2" {% if class_filter == 'Play Pen 2' %}selected{% endif %}>Play Pen 2</option>
+                                <option value="Nursery 1" {% if class_filter == 'Nursery 1' %}selected{% endif %}>Nursery 1</option>
+                                <option value="Nursery 2" {% if class_filter == 'Nursery 2' %}selected{% endif %}>Nursery 2</option>
+                                <option value="Nursery 3" {% if class_filter == 'Nursery 3' %}selected{% endif %}>Nursery 3</option>
+                                <option value="Basic 1" {% if class_filter == 'Basic 1' %}selected{% endif %}>Basic 1</option>
+                                <option value="Basic 2" {% if class_filter == 'Basic 2' %}selected{% endif %}>Basic 2</option>
+                                <option value="Basic 3" {% if class_filter == 'Basic 3' %}selected{% endif %}>Basic 3</option>
+                                <option value="Basic 4" {% if class_filter == 'Basic 4' %}selected{% endif %}>Basic 4</option>
+                                <option value="Basic 5" {% if class_filter == 'Basic 5' %}selected{% endif %}>Basic 5</option>
                             </select>
-                        </div>              </div>
+                        </div>
+                    </div>
+                    
                     <div class="form-row">
                         <div class="form-group">
                             <label>Student</label>
-                            <select name="student_id" required>
+                            <select name="student_id" id="student_select" onchange="updateSubjects()" required>
                                 <option value="">Select Student</option>
-                                {% for student in students %}
-                                <option value="{{ student.id }}">{{ student.full_name }}</option>
+                                {% for s in students %}
+                                <option value="{{ s.id }}" data-class="{{ s.class }}">{{ s.full_name }} ({{ s.class }})</option>
                                 {% endfor %}
                             </select>
                         </div>
                         <div class="form-group">
                             <label>Subject</label>
-                            <input type="text" name="subject" placeholder="e.g Mathematics" required>
+                            <select name="subject" id="subject_select" required>
+                                <option value="">Select Student First</option>
+                            </select>
                         </div>
                     </div>
+                    
                     <div class="form-row">
                         <div class="form-group">
-                            <label>CA Score (Max 20)</label>
-                            <input type="number" name="ca_score" min="0" max="20" required>
+                            <label>CA1 Score (Max 20)</label>
+                            <input type="number" name="ca1_score" min="0" max="20" required>
                         </div>
                         <div class="form-group">
-                            <label>Test Score (Max 20)</label>
-                            <input type="number" name="test_score" min="0" max="20" required>
+                            <label>CA2 Score (Max 20)</label>
+                            <input type="number" name="ca2_score" min="0" max="20" required>
                         </div>
                         <div class="form-group">
                             <label>Exam Score (Max 60)</label>
                             <input type="number" name="exam_score" min="0" max="60" required>
                         </div>
                     </div>
+
                     <div class="form-row">
                         <div class="form-group">
                             <label>Term</label>
@@ -105,8 +115,8 @@
                         <tr>
                             <th>Student</th>
                             <th>Subject</th>
-                            <th>CA</th>
-                            <th>Test</th>
+                            <th>CA1</th>
+                            <th>CA2</th>
                             <th>Exam</th>
                             <th>Total</th>
                             <th>Grade</th>
@@ -117,8 +127,8 @@
                         <tr>
                             <td>{{ r.full_name }}</td>
                             <td>{{ r.subject }}</td>
-                            <td>{{ r.ca_score }}</td>
-                            <td>{{ r.test_score }}</td>
+                            <td>{{ r.ca1_score }}</td>
+                            <td>{{ r.ca2_score }}</td>
                             <td>{{ r.exam_score }}</td>
                             <td><strong>{{ r.total_score }}</strong></td>
                             <td>
@@ -137,6 +147,34 @@
             </div>
         </div>
     </div>
+
+    <script>
+    const playPenNurserySubjects = ["Numeracy", "Literacy", "Arkam", "Azkar", "Huruf", "Quran", "Arabia"];
+    const basicSubjects = ["Al-Quran", "Al-Hadith", "Theology", "Islamic Studies", "Arabic Language", "Al-Huruf", "Numeracy", "Literacy", "Writing", "Basic Science"];
+
+    function updateSubjects() {
+        const studentSelect = document.getElementById('student_select');
+        const subjectSelect = document.getElementById('subject_select');
+        const selectedOption = studentSelect.options[studentSelect.selectedIndex];
+        const studentClass = selectedOption.getAttribute('data-class') || '';
+
+        let subjects = [];
+        if (studentClass.includes('Play Pen') || studentClass.includes('Nursery')) {
+            subjects = playPenNurserySubjects;
+        } else if (studentClass.includes('Basic')) {
+            subjects = basicSubjects;
+        }
+
+        subjectSelect.innerHTML = '<option value="">Select Subject</option>';
+        subjects.forEach(sub => {
+            const opt = document.createElement('option');
+            const optValue = sub;
+            opt.value = optValue;
+            opt.textContent = sub;
+            subjectSelect.appendChild(opt);
+        });
+    }
+    </script>
 </body>
 
 </html>

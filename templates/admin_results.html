@@ -19,56 +19,7 @@
                 <h1>📊 Manage Results</h1>
                 <div class="user-badge">ADMIN</div>
             </div>
-            <div class="admin-form-card">
-                <h3>➕ Add Result</h3>
-                {% if success %}<div class="alert alert-success">{{ success }}</div>{% endif %}
-                <form method="POST" action="/admin/results">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Student</label>
-                            <select name="student_id" required>
-                                <option value="">Select Student</option>
-                                {% for student in students %}
-                                <option value="{{ student.id }}">{{ student.full_name }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Subject</label>
-                            <input type="text" name="subject" placeholder="e.g Mathematics" required>
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>CA Score (20)</label>
-                            <input type="number" name="ca_score" min="0" max="20" required>
-                        </div>
-                        <div class="form-group">
-                            <label>Test Score (20)</label>
-                            <input type="number" name="test_score" min="0" max="20" required>
-                        </div>
-                        <div class="form-group">
-                            <label>Exam Score (60)</label>
-                            <input type="number" name="exam_score" min="0" max="60" required>
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Term</label>
-                            <select name="term" required>
-                                <option value="1st">1st Term</option>
-                                <option value="2nd">2nd Term</option>
-                                <option value="3rd">3rd Term</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Session</label>
-                            <input type="text" name="session" placeholder="e.g 2024/2025" required>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn-primary">Add Result</button>
-                </form>
-            </div>
+
             <div class="table-card">
                 <h3 style="margin-bottom:16px; font-family:'Playfair Display',serif;">All Results</h3>
                 <table class="results-table">

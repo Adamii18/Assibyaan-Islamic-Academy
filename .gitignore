@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.sql
+test_flask.py
+test_run.py
+debug_app.py
+check.py
+.env
