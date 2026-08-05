@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: myschoolportal
+    name: assibyaan-islamic-academy
     env: python
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn app:app
