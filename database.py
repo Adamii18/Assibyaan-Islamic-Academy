@@ -7,6 +7,8 @@ def get_connection():
         user=DB_CONFIG['user'],
         password=DB_CONFIG['password'],
         database=DB_CONFIG['db'],
-        port=DB_CONFIG['port']
+        port=DB_CONFIG['port'],
+        connection_timeout=10,
+        autocommit=True
     )
     return conn
