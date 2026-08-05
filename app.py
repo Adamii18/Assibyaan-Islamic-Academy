@@ -1770,7 +1770,7 @@ def forgot_password():
                 conn.commit()
                 conn.close()
 
-                reset_link = f"http://127.0.0.1:5000/reset_password/{token}"
+                reset_link = f"https://assibyaan-islamic-academy.onrender.com/reset_password/{token}"
                 if send_reset_email(email, reset_link):
                     success = 'Reset link sent! Check your email inbox.'
                 else:
