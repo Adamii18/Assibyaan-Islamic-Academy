@@ -50,8 +50,14 @@
                     </div>
                     <div class="form-group">
                         <label>Password</label>
-                        <input type="password" name="password" id="password" placeholder="Create a password" required
-                            oninput="checkStrength(this.value)">
+                        <div style="position:relative;">
+    <input type="password" name="password" id="password" placeholder="Create a password" required
+        oninput="checkStrength(this.value)" style="width:100%;">
+    <span onclick="togglePassword('password', this)"
+          style="position:absolute; right:14px; top:50%; transform:translateY(-50%); cursor:pointer; font-size:16px; user-select:none;">
+        👁️
+    </span>
+</div>
                         <div class="password-strength">
                             <div class="strength-bar" id="strength-bar"></div>
                         </div>
@@ -129,6 +135,17 @@
             text.textContent = 'Password strength: ' + (labels[strength - 1] || 'Weak');
             text.style.color = colors[strength - 1] || '#cc0000';
         }
+
+        function togglePassword(fieldId, iconElement) {
+    const field = document.getElementById(fieldId);
+    if (field.type === 'password') {
+        field.type = 'text';
+        iconElement.textContent = '🙈';
+    } else {
+        field.type = 'password';
+        iconElement.textContent = '👁️';
+    }
+}
     </script>
 </body>
 

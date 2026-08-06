@@ -47,7 +47,13 @@
                     </div>
                     <div class="form-group">
                         <label>Password</label>
-                        <input type="password" name="password" placeholder="Enter your password" required>
+                        <div style="position:relative;">
+                        <input type="password" name="password" id="login-password" placeholder="Enter your password" required style="width:100%;">
+                        <span onclick="togglePassword('login-password', this)"
+                        style="position:absolute; right:14px; top:50%; transform:translateY(-50%); cursor:pointer; font-size:16px; user-select:none;">
+                       👁️
+                        </span>
+                        </div>
                     </div>
                     <button type="submit" class="btn-primary">Login</button>
                 </form>
@@ -56,6 +62,19 @@
             </div>
         </div>
     </div>
+
+<script>
+function togglePassword(fieldId, iconElement) {
+    const field = document.getElementById(fieldId);
+    if (field.type === 'password') {
+        field.type = 'text';
+        iconElement.textContent = '🙈';
+    } else {
+        field.type = 'password';
+        iconElement.textContent = '👁️';
+    }
+}
+</script>
 </body>
 
 </html>
