@@ -937,11 +937,17 @@ def delete_student(id):
         return redirect(url_for('login'))
     conn = get_connection()
     cursor = conn.cursor()
+    cursor.execute("DELETE FROM notifications WHERE created_by = %s", (id,))
+    cursor.execute("DELETE FROM teachers WHERE user_id = %s", (id,))
+    cursor.execute("DELETE FROM behaviors WHERE student_id = %s", (id,))
+    cursor.execute("DELETE FROM staff_attendance WHERE staff_id = %s", (id,))
+    cursor.execute("DELETE FROM results WHERE student_id = %s", (id,))
+    cursor.execute("DELETE FROM fees WHERE student_id = %s", (id,))
+    cursor.execute("DELETE FROM cbt_results WHERE student_id = %s", (id,))
     cursor.execute("DELETE FROM users WHERE id = %s", (id,))
     conn.commit()
     conn.close()
     return redirect(url_for('admin_students'))
-
 
 # Admin Results (view only)
 @app.route('/admin/results')
