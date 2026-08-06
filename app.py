@@ -938,6 +938,8 @@ def delete_student(id):
     conn = get_connection()
     try:
         cursor = conn.cursor()
+        cursor.execute("DELETE FROM notification_reads WHERE notification_id IN (SELECT id FROM notifications WHERE created_by = %s)", (id,))
+        cursor.execute("DELETE FROM notification_reads WHERE user_id = %s", (id,))
         cursor.execute("DELETE FROM notifications WHERE created_by = %s", (id,))
         cursor.execute("DELETE FROM teachers WHERE user_id = %s", (id,))
         cursor.execute("DELETE FROM behaviors WHERE student_id = %s", (id,))
@@ -950,6 +952,9 @@ def delete_student(id):
     finally:
         conn.close()
     return redirect(url_for('admin_students'))
+
+
+
 # Admin Results (view only)
 @app.route('/admin/results')
 def admin_results():
