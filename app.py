@@ -954,6 +954,63 @@ def delete_student(id):
     return redirect(url_for('admin_students'))
 
 
+# Admin - View/Edit Student Details
+@app.route('/admin/students/view/<int:id>', methods=['GET', 'POST'])
+def admin_student_detail(id):
+    if 'user_id' not in session or session['role'] != 'admin':
+        return redirect(url_for('login'))
+
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    success = None
+
+    if request.method == 'POST':
+        full_name = request.form['full_name']
+        age = request.form.get('age') or None
+        student_class = request.form['class']
+        section = request.form['section']
+        guardian_name = request.form.get('guardian_name')
+        guardian_phone = request.form.get('guardian_phone')
+        guardian_email = request.form.get('guardian_email')
+        email = request.form.get('email')
+        address = request.form.get('address')
+        admission_date = request.form.get('admission_date') or None
+        house = request.form.get('house')
+
+        passport_update = ""
+        params = [full_name, age, student_class, section, guardian_name,
+                  guardian_phone, guardian_email, email, address, admission_date, house]
+
+        if 'passport' in request.files:
+            file = request.files['passport']
+            if file.filename != '':
+                passport_filename = f"{email.replace('@','_').replace('.','_')}_{file.filename}"
+                file.save(os.path.join('static/uploads', passport_filename))
+                passport_update = ", passport = %s"
+                params.append(passport_filename)
+
+        params.append(id)
+
+        cursor.execute(
+            f"""UPDATE users SET full_name=%s, age=%s, class=%s, section=%s,
+            guardian_name=%s, guardian_phone=%s, guardian_email=%s, email=%s,
+            address=%s, admission_date=%s, house=%s{passport_update} WHERE id=%s""",
+            tuple(params)
+        )
+        conn.commit()
+        success = 'Student details updated successfully!'
+
+    cursor.execute("SELECT * FROM users WHERE id = %s", (id,))
+    student = cursor.fetchone()
+    conn.close()
+
+    return render_template('admin_student_detail.html',
+        student=student,
+        success=success,
+        active='students'
+    )
+
+
 
 # Admin Results (view only)
 @app.route('/admin/results')

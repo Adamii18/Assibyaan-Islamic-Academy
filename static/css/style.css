@@ -2643,3 +2643,70 @@ body {
         height: 42px;
     }
 }
+
+
+/* ── TABLET RESPONSIVENESS (769px - 1024px) ── */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .sidebar {
+        width: 220px;
+    }
+
+    .main-content {
+        margin-left: 220px;
+        padding: 24px;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+    }
+
+    .actions-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .subjects-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .about-grid,
+    .contact-grid,
+    .fees-overview {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .form-row {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .results-table {
+        font-size: 13px;
+    }
+
+    .results-table th,
+    .results-table td {
+        padding: 10px 8px;
+    }
+
+    .auth-container {
+        flex-direction: column;
+    }
+
+    .auth-left {
+        padding: 32px;
+    }
+
+    .auth-right {
+        padding: 32px;
+    }
+
+    .teacher-profile-card,
+    .principal-card {
+        flex-wrap: wrap;
+    }
+
+    .summary-section,
+    .behavior-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}

@@ -135,6 +135,10 @@
                             <td>{{ s.guardian_name or '-' }}</td>
                             <td>{{ s.guardian_phone or '-' }}</td>
                             <td><a href="/admin/students/delete/{{ s.id }}" onclick="return confirm('Delete this student?')" class="btn-delete">🗑️</a></td>
+                            <td>
+                             <a href="/admin/students/view/{{ s.id }}" class="btn-view" style="margin-right:6px;">👁️ View</a>
+                             <a href="/admin/students/delete/{{ s.id }}" onclick="return confirm('Delete this student?')" class="btn-delete">🗑️</a>
+                            </td>
                         </tr>
                         {% else %}
                         <tr><td colspan="7" class="no-data">No students enrolled yet.</td></tr>

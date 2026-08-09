@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Details</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="admin">
+    <div class="dashboard-container">
+        {% include 'admin_sidebar.html' %}
+        <div class="main-content">
+            <div class="topbar">
+                <h1>👤 Student Details</h1>
+                <div class="user-badge">ADMIN</div>
+            </div>
+
+            {% if success %}<div class="alert alert-success">{{ success }}</div>{% endif %}
+
+            <div class="teacher-profile-card">
+                {% if student.passport and student.passport != 'default.png' %}
+                <img src="{{ url_for('static', filename='uploads/' + student.passport) }}"
+                     style="width:80px;height:90px;border-radius:8px;object-fit:cover;">
+                {% else %}
+                <div class="teacher-avatar">👤</div>
+                {% endif %}
+                <div class="teacher-profile-info">
+                    <h2>{{ student.full_name }}</h2>
+                    <p>Admission No: <strong>{{ student.admission_number or 'Not assigned' }}</strong></p>
+                    <div class="teacher-subjects">
+                        <span class="subject-tag">{{ student.class }}</span>
+                        <span class="subject-tag">{{ student.section }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-form-card">
+                <h3>✏️ Edit Student Details</h3>
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" name="full_name" value="{{ student.full_name }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Age</label>
+                            <input type="number" name="age" value="{{ student.age or '' }}">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Class</label>
+                            <select name="class" required>
+                                {% for c in ['Play Pen 1','Play Pen 2','Nursery 1','Nursery 2','Nursery 3','Basic 1','Basic 2','Basic 3','Basic 4','Basic 5'] %}
+                                <option value="{{ c }}" {% if student.class == c %}selected{% endif %}>{{ c }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Section</label>
+                            <select name="section" required>
+                                {% for s in ['Conventional','Islamiyya','Tahfeez'] %}
+                                <option value="{{ s }}" {% if student.section == s %}selected{% endif %}>{{ s }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Guardian Name</label>
+                            <input type="text" name="guardian_name" value="{{ student.guardian_name or '' }}">
+                        </div>
+                        <div class="form-group">
+                            <label>Guardian Phone</label>
+                            <input type="text" name="guardian_phone" value="{{ student.guardian_phone or '' }}">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Guardian Email</label>
+                            <input type="email" name="guardian_email" value="{{ student.guardian_email or '' }}">
+                        </div>
+                        <div class="form-group">
+                            <label>Login Email</label>
+                            <input type="email" name="email" value="{{ student.email or '' }}">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Address</label>
+                        <input type="text" name="address" value="{{ student.address or '' }}">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Admission Date</label>
+                            <input type="date" name="admission_date" value="{{ student.admission_date or '' }}">
+                        </div>
+                        <div class="form-group">
+                            <label>House</label>
+                            <input type="text" name="house" value="{{ student.house or '' }}">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Update Passport Photo</label>
+                        <input type="file" name="passport" accept="image/*">
+                    </div>
+                    <button type="submit" class="btn-primary">💾 Save Changes</button>
+                </form>
+            </div>
+
+            <a href="/admin/students" style="display:block; text-align:center; color:#7a8aaa; font-size:13px;">← Back to Students List</a>
+        </div>
+    </div>
+</body>
+</html>
