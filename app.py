@@ -834,7 +834,7 @@ def admin_students():
                     next_num = last_num + 1
                 else:
                     next_num = 1
-                    admission_number = f"ASI/{current_year}/{next_num:03d}"
+                admission_number = f"ASI/{current_year}/{next_num:03d}"
 
 
                 cursor.execute(
