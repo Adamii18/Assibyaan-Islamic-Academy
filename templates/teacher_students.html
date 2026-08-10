@@ -24,18 +24,18 @@
             <div class="filter-bar" style="margin-bottom:24px;">
                 <form method="GET" action="/teacher/students">
                     <select name="class_filter">
-    <option value="">All Classes</option>
-    <option value="Play Pen 1" {% if class_filter == 'Play Pen 1' %}selected{% endif %}>Play Pen 1</option>
-    <option value="Play Pen 2" {% if class_filter == 'Play Pen 2' %}selected{% endif %}>Play Pen 2</option>
-    <option value="Nursery 1" {% if class_filter == 'Nursery 1' %}selected{% endif %}>Nursery 1</option>
-    <option value="Nursery 2" {% if class_filter == 'Nursery 2' %}selected{% endif %}>Nursery 2</option>
-    <option value="Nursery 3" {% if class_filter == 'Nursery 3' %}selected{% endif %}>Nursery 3</option>
-    <option value="Basic 1" {% if class_filter == 'Basic 1' %}selected{% endif %}>Basic 1</option>
-    <option value="Basic 2" {% if class_filter == 'Basic 2' %}selected{% endif %}>Basic 2</option>
-    <option value="Basic 3" {% if class_filter == 'Basic 3' %}selected{% endif %}>Basic 3</option>
-    <option value="Basic 4" {% if class_filter == 'Basic 4' %}selected{% endif %}>Basic 4</option>
-    <option value="Basic 5" {% if class_filter == 'Basic 5' %}selected{% endif %}>Basic 5</option>
-</select>
+                        <option value="">All Classes</option>
+                        <option value="Play Pen 1" {% if class_filter == 'Play Pen 1' %}selected{% endif %}>Play Pen 1</option>
+                        <option value="Play Pen 2" {% if class_filter == 'Play Pen 2' %}selected{% endif %}>Play Pen 2</option>
+                        <option value="Nursery 1" {% if class_filter == 'Nursery 1' %}selected{% endif %}>Nursery 1</option>
+                        <option value="Nursery 2" {% if class_filter == 'Nursery 2' %}selected{% endif %}>Nursery 2</option>
+                        <option value="Nursery 3" {% if class_filter == 'Nursery 3' %}selected{% endif %}>Nursery 3</option>
+                        <option value="Basic 1" {% if class_filter == 'Basic 1' %}selected{% endif %}>Basic 1</option>
+                        <option value="Basic 2" {% if class_filter == 'Basic 2' %}selected{% endif %}>Basic 2</option>
+                        <option value="Basic 3" {% if class_filter == 'Basic 3' %}selected{% endif %}>Basic 3</option>
+                        <option value="Basic 4" {% if class_filter == 'Basic 4' %}selected{% endif %}>Basic 4</option>
+                        <option value="Basic 5" {% if class_filter == 'Basic 5' %}selected{% endif %}>Basic 5</option>
+                    </select>
                     <button type="submit" class="btn-filter">Filter</button>
                 </form>
                 {% if class_filter %}
@@ -71,7 +71,7 @@
                                     style="width:40px;height:40px;border-radius:50%;object-fit:cover;">
                             </td>
                             <td><strong>{{ student.full_name }}</strong></td>
-                            <td>MSP/{{ '%04d'|format(student.id) }}</td>
+                            <td>{{ student.admission_number or 'Not assigned' }}</td>
                             <td>
                                 <span class="role-badge role-student">
                                     {{ student.class }}

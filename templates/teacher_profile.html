@@ -38,8 +38,13 @@
                         <input type="text" name="subjects" value="{{ teacher.subjects if teacher else '' }}" placeholder="e.g Al-Quran, Islamic Studies">
                     </div>
                     <div class="form-group">
-                        <label>Assigned Classes</label>
-                        <input type="text" name="assigned_classes" value="{{ teacher.assigned_classes if teacher else '' }}" placeholder="e.g Basic 1, Basic 2">
+                        <label>Assigned Classes (hold Ctrl/Cmd to select multiple)</label>
+                        <select name="assigned_classes" multiple size="6" style="width:100%; padding:10px;">
+                            {% set current_classes = (teacher.assigned_classes.split(', ') if teacher and teacher.assigned_classes else []) %}
+                            {% for c in ['Play Pen 1','Play Pen 2','Nursery 1','Nursery 2','Nursery 3','Basic 1','Basic 2','Basic 3','Basic 4','Basic 5'] %}
+                            <option value="{{ c }}" {% if c in current_classes %}selected{% endif %}>{{ c }}</option>
+                            {% endfor %}
+                        </select>
                     </div>
                     <div class="form-group">
                         <label>Qualification</label>

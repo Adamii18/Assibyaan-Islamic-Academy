@@ -869,12 +869,26 @@ def admin_students():
 
         elif member_type == 'staff':
             role = request.form.get('role')
+            subjects = request.form.get('subjects', '')
+            phone = request.form.get('phone', '')
+            assigned_classes_list = request.form.getlist('assigned_classes')
+            assigned_classes = ', '.join(assigned_classes_list)
+
             try:
                 cursor.execute(
                     "INSERT INTO users (full_name, email, password, role) VALUES (%s, %s, %s, %s)",
                     (full_name, email, hashed.decode('utf-8'), role)
                 )
                 conn.commit()
+                new_staff_id = cursor.lastrowid
+
+                if role == 'teacher':
+                    cursor.execute(
+                        "INSERT INTO teachers (user_id, phone, subjects, qualification, assigned_classes) VALUES (%s, %s, %s, %s, %s)",
+                        (new_staff_id, phone, subjects, '', assigned_classes)
+                    )
+                    conn.commit()
+
                 success = f'Staff {full_name} added successfully!'
             except Exception as e:
                 error = 'Email already exists!'
@@ -952,6 +966,58 @@ def delete_student(id):
     finally:
         conn.close()
     return redirect(url_for('admin_students'))
+
+
+# Admin - View/Edit Teacher Details
+@app.route('/admin/staff/view/<int:id>', methods=['GET', 'POST'])
+def admin_teacher_detail(id):
+    if 'user_id' not in session or session['role'] != 'admin':
+        return redirect(url_for('login'))
+
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    success = None
+
+    if request.method == 'POST':
+        full_name = request.form['full_name']
+        email = request.form['email']
+        phone = request.form.get('phone', '')
+        subjects = request.form.get('subjects', '')
+        qualification = request.form.get('qualification', '')
+        assigned_classes_list = request.form.getlist('assigned_classes')
+        assigned_classes = ', '.join(assigned_classes_list)
+
+        cursor.execute("UPDATE users SET full_name = %s, email = %s WHERE id = %s", (full_name, email, id))
+
+        cursor.execute("SELECT id FROM teachers WHERE user_id = %s", (id,))
+        existing = cursor.fetchone()
+        if existing:
+            cursor.execute(
+                "UPDATE teachers SET phone=%s, subjects=%s, qualification=%s, assigned_classes=%s WHERE user_id=%s",
+                (phone, subjects, qualification, assigned_classes, id)
+            )
+        else:
+            cursor.execute(
+                "INSERT INTO teachers (user_id, phone, subjects, qualification, assigned_classes) VALUES (%s,%s,%s,%s,%s)",
+                (id, phone, subjects, qualification, assigned_classes)
+            )
+        conn.commit()
+        success = 'Teacher details updated successfully!'
+
+    cursor.execute("SELECT * FROM users WHERE id = %s", (id,))
+    staff_member = cursor.fetchone()
+    cursor.execute("SELECT * FROM teachers WHERE user_id = %s", (id,))
+    teacher = cursor.fetchone()
+    conn.close()
+
+    return render_template('admin_teacher_detail.html',
+        staff_member=staff_member,
+        teacher=teacher,
+        success=success,
+        active='students'
+    )
+
+
 
 
 # Admin - View/Edit Student Details
@@ -1630,8 +1696,8 @@ def teacher_profile():
         phone = request.form['phone']
         subjects = request.form['subjects']
         qualification = request.form['qualification']
-        assigned_classes = request.form.get('assigned_classes', '')
-
+        assigned_classes_list = request.form.getlist('assigned_classes')
+        assigned_classes = ', '.join(assigned_classes_list)
         cursor.execute(
             "UPDATE users SET full_name = %s WHERE id = %s",
             (full_name, session['user_id'])
