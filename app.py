@@ -384,21 +384,30 @@ def backfill_fees():
         cursor.execute("SELECT current_term, current_session FROM school_info WHERE id = 1")
         current = cursor.fetchone()
 
-        cursor.execute(
-         "SELECT * FROM fee_schedule WHERE class = %s AND section = %s AND term = %s AND session = %s",
-        (s['class'], s['section'], current['current_term'], current['current_session'])
-        )
-        matching = cursor.fetchall()
-        for f in matching:
+        student_sections = [sec.strip() for sec in (s['section'] or '').split(',')]
+        combined = {}
+        for sec in student_sections:
+            cursor.execute(
+                "SELECT * FROM fee_schedule WHERE class = %s AND section = %s AND term = %s AND session = %s",
+                (s['class'], sec, current['current_term'], current['current_session'])
+            )
+            matching = cursor.fetchall()
+            for f in matching:
+                key = f['fee_type']
+                if key not in combined:
+                    combined[key] = {'amount': 0, 'due_date': f['due_date'], 'term': f['term'], 'session': f['session']}
+                combined[key]['amount'] += float(f['amount'])
+
+        for fee_type, data in combined.items():
             cursor.execute(
                 "SELECT id FROM fees WHERE student_id = %s AND term = %s AND session = %s AND fee_type = %s",
-                (s['id'], f['term'], f['session'], f['fee_type'])
+                (s['id'], data['term'], data['session'], fee_type)
             )
             already_exists = cursor.fetchone()
             if not already_exists:
                 cursor.execute(
                     "INSERT INTO fees (student_id, term, session, amount, amount_paid, status, due_date, fee_type) VALUES (%s,%s,%s,%s,0,'unpaid',%s,%s)",
-                    (s['id'], f['term'], f['session'], f['amount'], f['due_date'], f['fee_type'])
+                    (s['id'], data['term'], data['session'], data['amount'], data['due_date'], fee_type)
                 )
                 count += 1
     conn.commit()
@@ -805,7 +814,8 @@ def admin_students():
 
         if member_type == 'student':
             student_class = request.form.get('class')
-            section = request.form.get('section')
+            section_list = request.form.getlist('section')
+            section = ', '.join(section_list)
             age = request.form.get('age')
             guardian_name = request.form.get('guardian_name')
             guardian_phone = request.form.get('guardian_phone')
@@ -849,16 +859,24 @@ def admin_students():
                 new_student_id = cursor.lastrowid
 
 # Auto-generate fee records from the fee schedule matching this student's class/section
-                cursor.execute(
-                    "SELECT * FROM fee_schedule WHERE class = %s AND section = %s",
-                    (student_class, section)
-                )
-                matching_fees = cursor.fetchall()
-                for f in matching_fees:
+                combined_fees = {}
+                for sec in section_list:
+                    cursor.execute(
+                        "SELECT * FROM fee_schedule WHERE class = %s AND section = %s",
+                        (student_class, sec)
+                    )
+                    matching = cursor.fetchall()
+                    for f in matching:
+                        key = (f['fee_type'], f['term'], f['session'])
+                        if key not in combined_fees:
+                            combined_fees[key] = {'amount': 0, 'due_date': f['due_date']}
+                        combined_fees[key]['amount'] += float(f['amount'])
+
+                for (fee_type, term, sess), data in combined_fees.items():
                     cursor.execute(
                         "INSERT INTO fees (student_id, term, session, amount, amount_paid, status, due_date, fee_type) VALUES (%s,%s,%s,%s,0,'unpaid',%s,%s)",
-                        (new_student_id, f['term'], f['session'], f['amount'], f['due_date'], f['fee_type'])
-                )
+                        (new_student_id, term, sess, data['amount'], data['due_date'], fee_type)
+                    )
                 conn.commit()
 
                 success = f'Student {full_name} enrolled successfully! Admission Number: {admission_number} — please share this with the guardian, it is their login username.'
@@ -1034,7 +1052,8 @@ def admin_student_detail(id):
         full_name = request.form['full_name']
         age = request.form.get('age') or None
         student_class = request.form['class']
-        section = request.form['section']
+        section_list = request.form.getlist('section')
+        section = ', '.join(section_list)
         guardian_name = request.form.get('guardian_name')
         guardian_phone = request.form.get('guardian_phone')
         guardian_email = request.form.get('guardian_email')
