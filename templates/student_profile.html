@@ -1,72 +1,119 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>My Profile</title>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
     <div class="dashboard-container">
-        {% include 'sidebar.html' %}
-        <div class="main-content">
-            <div class="topbar">
-                <h1>👤 My Profile</h1>
-                <div class="user-badge">{{ role|upper }}</div>
-            </div>
-
-            {% if success %}<div class="alert alert-success">{{ success }}</div>{% endif %}
-
-            <!-- Editable section -->
-            <div class="admin-form-card">
-                <h3>✏️ Update Passport Photo</h3>
-                <form method="POST" enctype="multipart/form-data">
-                    <div class="form-group">
-                        <label>Passport Photo</label>
-                        <input type="file" name="passport" accept="image/*">
-                    </div>
-                    <button type="submit" class="btn-primary">💾 Save Photo</button>
-                </form>
-            </div>
-
-            <!-- Read-only official details -->
-            <div class="teacher-profile-card">
-                {% if student.passport and student.passport != 'default.png' %}
-                <img src="{{ url_for('static', filename='uploads/' + student.passport) }}"
-                     style="width:80px;height:90px;border-radius:8px;object-fit:cover;">
-                {% else %}
-                <div class="teacher-avatar">👤</div>
-                {% endif %}
-                <div class="teacher-profile-info">
-                    <h2>{{ student.full_name }}</h2>
-                    <p>Admission No: <strong>{{ student.admission_number or 'Not assigned yet' }}</strong></p>
-                    <div class="teacher-subjects">
-                        <span class="subject-tag">{{ student.class }}</span>
-                        <span class="subject-tag">{{ student.section }}</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="table-card">
-                <h3 style="margin-bottom:16px;">Official School Records (Admin-Managed)</h3>
-                <table class="results-table">
-                    <tbody>
-                        <tr><td><strong>Age</strong></td><td>{{ student.age or 'Not set' }}</td></tr>
-                        <tr><td><strong>Admission Date</strong></td><td>{{ student.admission_date or 'Not set' }}</td></tr>
-                        <tr><td><strong>House</strong></td><td>{{ student.house or 'Not assigned' }}</td></tr>
-                        <tr><td><strong>Guardian Name</strong></td><td>{{ student.guardian_name or 'Not set' }}</td></tr>
-                        <tr><td><strong>Guardian Phone</strong></td><td>{{ student.guardian_phone or 'Not set' }}</td></tr>
-                        <tr><td><strong>Guardian Email</strong></td><td>{{ student.guardian_email or 'Not set' }}</td></tr>
-                        <tr><td><strong>Address</strong></td><td>{{ student.address or 'Not set' }}</td></tr>
-                        <tr><td><strong>Email (Login backup)</strong></td><td>{{ student.email or 'Not set' }}</td></tr>
-                    </tbody>
-                </table>
-                <p style="font-size:11px; color:#7a8aaa; margin-top:12px;">
-                    These details are managed by the school administration. Please contact the school office if any information needs correction.
-                </p>
-            </div>
+      {% include 'sidebar.html' %}
+      <div class="main-content">
+        <div class="topbar">
+          <h1>👤 My Profile</h1>
+          <div class="user-badge">{{ role|upper }}</div>
         </div>
+
+        {% if success %}
+        <div class="alert alert-success">{{ success }}</div>
+        {% endif %}
+
+        <!-- Editable section -->
+        <div class="admin-form-card">
+          <h3>✏️ Update Passport Photo</h3>
+          <form method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+              <label>Passport Photo</label>
+              <input type="file" name="passport" accept="image/*" />
+            </div>
+            <button type="submit" class="btn-primary">💾 Save Photo</button>
+          </form>
+        </div>
+
+        <!-- Read-only official details -->
+        <div class="teacher-profile-card">
+          {% if student.passport and student.passport != 'default.png' %}
+          <img
+            src="{{ student.passport|mahadin_hoto }}"
+            style="
+              width: 80px;
+              height: 90px;
+              border-radius: 8px;
+              object-fit: cover;
+            "
+          />
+          {% else %}
+          <div class="teacher-avatar">👤</div>
+          {% endif %}
+          <div class="teacher-profile-info">
+            <h2>{{ student.full_name }}</h2>
+            <p>
+              Admission No:
+              <strong
+                >{{ student.admission_number or 'Not assigned yet' }}</strong
+              >
+            </p>
+            <div class="teacher-subjects">
+              <span class="subject-tag">{{ student.class }}</span>
+              <span class="subject-tag">{{ student.section }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <h3 style="margin-bottom: 16px">
+            Official School Records (Admin-Managed)
+          </h3>
+          <table class="results-table">
+            <tbody>
+              <tr>
+                <td><strong>Age</strong></td>
+                <td>{{ student.age or 'Not set' }}</td>
+              </tr>
+              <tr>
+                <td><strong>Admission Date</strong></td>
+                <td>{{ student.admission_date or 'Not set' }}</td>
+              </tr>
+              <tr>
+                <td><strong>House</strong></td>
+                <td>{{ student.house or 'Not assigned' }}</td>
+              </tr>
+              <tr>
+                <td><strong>Guardian Name</strong></td>
+                <td>{{ student.guardian_name or 'Not set' }}</td>
+              </tr>
+              <tr>
+                <td><strong>Guardian Phone</strong></td>
+                <td>{{ student.guardian_phone or 'Not set' }}</td>
+              </tr>
+              <tr>
+                <td><strong>Guardian Email</strong></td>
+                <td>{{ student.guardian_email or 'Not set' }}</td>
+              </tr>
+              <tr>
+                <td><strong>Address</strong></td>
+                <td>{{ student.address or 'Not set' }}</td>
+              </tr>
+              <tr>
+                <td><strong>Email (Login backup)</strong></td>
+                <td>{{ student.email or 'Not set' }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <p style="font-size: 11px; color: #7a8aaa; margin-top: 12px">
+            These details are managed by the school administration. Please
+            contact the school office if any information needs correction.
+          </p>
+        </div>
+      </div>
     </div>
-</body>
+  </body>
 </html>

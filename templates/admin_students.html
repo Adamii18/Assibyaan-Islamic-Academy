@@ -126,7 +126,7 @@
                     <tbody>
                         {% for s in students %}
                         <tr>
-                            <td><img src="{{ url_for('static', filename='uploads/' + s.passport) }}"
+                            <td><img src="{{ s.passport|mahadin_hoto }}"
                                 onerror="this.src='https://ui-avatars.com/api/?name={{ s.full_name }}&background=1a5c2a&color=fff'"
                                 style="width:36px;height:36px;border-radius:50%;object-fit:cover;"></td>
                             <td>{{ s.full_name }}</td>

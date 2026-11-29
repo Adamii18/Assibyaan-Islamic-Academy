@@ -1,3 +1,6 @@
+import cloudinary
+import cloudinary.uploader
+from config import CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET
 import smtplib
 import secrets
 from config import BREVO_API_KEY
@@ -15,6 +18,29 @@ import os
 app = Flask(__name__, static_folder='static', static_url_path='/static')
 app.secret_key = SECRET_KEY
 app.permanent_session_lifetime = timedelta(minutes=30)
+
+cloudinary.config(
+    cloud_name=CLOUDINARY_CLOUD_NAME,
+    api_key=CLOUDINARY_API_KEY,
+    api_secret=CLOUDINARY_API_SECRET,
+    secure=True
+)
+
+def loda_hoto_zuwa_gajimare(fayil, babban_fayil='assibyaan'):
+    sakamako = cloudinary.uploader.upload(
+        fayil,
+        folder=babban_fayil,
+        resource_type='image'
+    )
+    return sakamako['secure_url']
+
+@app.template_filter('mahadin_hoto')
+def mahadin_hoto(sunan_hoto):
+    if not sunan_hoto:
+        return url_for('static', filename='uploads/default.png')
+    if sunan_hoto.startswith('http'):
+        return sunan_hoto
+    return url_for('static', filename='uploads/' + sunan_hoto)
 
 # Login attempt tracking
 login_attempts = {}
@@ -594,10 +620,7 @@ def student_profile():
         if 'passport' in request.files:
             file = request.files['passport']
             if file.filename != '':
-                cursor.execute("SELECT email FROM users WHERE id = %s", (session['user_id'],))
-                user_email = cursor.fetchone()['email'] or f"student_{session['user_id']}"
-                passport_filename = f"{user_email.replace('@','_').replace('.','_')}_{file.filename}"
-                file.save(os.path.join('static/uploads', passport_filename))
+                passport_filename = loda_hoto_zuwa_gajimare(file)
                 cursor.execute("UPDATE users SET passport = %s WHERE id = %s", (passport_filename, session['user_id']))
                 conn.commit()
                 success = 'Passport photo updated!'
@@ -825,10 +848,9 @@ def admin_students():
 
             passport_filename = 'default.png'
             if 'passport' in request.files:
-                file = request.files['passport']
-                if file.filename != '':
-                    passport_filename = f"{email.replace('@','_').replace('.','_')}_{file.filename}"
-                    file.save(os.path.join('static/uploads', passport_filename))
+                fayil = request.files['passport']
+                if fayil.filename != '':
+                    passport_filename = loda_hoto_zuwa_gajimare(fayil)
 
 
             
@@ -1069,8 +1091,7 @@ def admin_student_detail(id):
         if 'passport' in request.files:
             file = request.files['passport']
             if file.filename != '':
-                passport_filename = f"{email.replace('@','_').replace('.','_')}_{file.filename}"
-                file.save(os.path.join('static/uploads', passport_filename))
+                passport_filename = loda_hoto_zuwa_gajimare(file)
                 passport_update = ", passport = %s"
                 params.append(passport_filename)
 

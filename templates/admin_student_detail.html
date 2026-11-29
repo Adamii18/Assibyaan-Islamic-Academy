@@ -20,7 +20,7 @@
 
             <div class="teacher-profile-card">
                 {% if student.passport and student.passport != 'default.png' %}
-                <img src="{{ url_for('static', filename='uploads/' + student.passport) }}"
+                <img src="{{ student.passport|mahadin_hoto }}"
                      style="width:80px;height:90px;border-radius:8px;object-fit:cover;">
                 {% else %}
                 <div class="teacher-avatar">👤</div>

@@ -93,7 +93,7 @@
 
         <div class="student-info">
             {% if student.passport and student.passport != 'default.png' %}
-            <img src="{{ url_for('static', filename='uploads/' + student.passport) }}" class="student-passport">
+            <img src="{{ student.passport|mahadin_hoto }}" class="student-passport">
             {% else %}
             <div class="student-passport-placeholder">👤</div>
             {% endif %}
