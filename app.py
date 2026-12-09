@@ -934,8 +934,29 @@ def admin_students():
                 error = 'Email already exists!'
             tab = 'staff'
 
-    cursor.execute("SELECT * FROM users WHERE role='student' ORDER BY created_at DESC")
+    ajin_da_aka_zaba = request.args.get('aji', '')
+    sashen_da_aka_zaba = request.args.get('sashe', '')
+    shekarar_da_aka_zaba = request.args.get('shekara', '')
+
+    sharudda = ["role = 'student'"]
+    kimomi = []
+
+    if ajin_da_aka_zaba:
+        sharudda.append("class = %s")
+        kimomi.append(ajin_da_aka_zaba)
+    if sashen_da_aka_zaba:
+        sharudda.append("section LIKE %s")
+        kimomi.append(f"%{sashen_da_aka_zaba}%")
+    if shekarar_da_aka_zaba:
+        sharudda.append("YEAR(admission_date) = %s")
+        kimomi.append(shekarar_da_aka_zaba)
+
+    tambayar_dalibai = "SELECT * FROM users WHERE " + " AND ".join(sharudda) + " ORDER BY created_at DESC"
+    cursor.execute(tambayar_dalibai, tuple(kimomi))
     students = cursor.fetchall()
+
+    cursor.execute("SELECT DISTINCT YEAR(admission_date) AS shekara FROM users WHERE role = 'student' AND admission_date IS NOT NULL ORDER BY shekara DESC")
+    shekarun_shiga = [layi['shekara'] for layi in cursor.fetchall()]
     cursor.execute("SELECT * FROM users WHERE role IN ('teacher','admin') ORDER BY created_at DESC")
     staff = cursor.fetchall()
     conn.close()
@@ -946,7 +967,11 @@ def admin_students():
         tab=tab,
         error=error,
         success=success,
-        active='students'
+        active='students',
+        ajin_da_aka_zaba=ajin_da_aka_zaba,
+        sashen_da_aka_zaba=sashen_da_aka_zaba,
+        shekarar_da_aka_zaba=shekarar_da_aka_zaba,
+        shekarun_shiga=shekarun_shiga
     )
 
 # Admin Staff Attendance

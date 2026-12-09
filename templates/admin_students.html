@@ -113,7 +113,35 @@
                     <button type="submit" class="btn-primary">Enroll Student</button>
                 </form>
             </div>
+            <form method="GET" action="/admin/students" class="filter-bar" style="margin-bottom:16px; flex-wrap:wrap; gap:12px;">
+    <input type="hidden" name="tab" value="students">
 
+    <select name="aji">
+        <option value="">All Classes</option>
+        {% for c in ['Play Pen 1','Play Pen 2','Nursery 1','Nursery 2','Nursery 3','Basic 1','Basic 2','Basic 3','Basic 4','Basic 5'] %}
+        <option value="{{ c }}" {% if ajin_da_aka_zaba == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+    </select>
+
+    <select name="sashe">
+        <option value="">All Sections</option>
+        {% for s in ['Conventional','Islamiyya','Tahfeez'] %}
+        <option value="{{ s }}" {% if sashen_da_aka_zaba == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+    </select>
+
+    <select name="shekara">
+        <option value="">All Years</option>
+        {% for y in shekarun_shiga %}
+        <option value="{{ y }}" {% if shekarar_da_aka_zaba|string == y|string %}selected{% endif %}>{{ y }}</option>
+        {% endfor %}
+    </select>
+
+    <button type="submit" class="btn-filter">🔍 Filter</button>
+    <a href="/admin/students?tab=students" class="btn-view">Clear</a>
+</form>
+
+<p style="font-size:13px; color:#7a8aaa; margin-bottom:8px;">Showing {{ students|length }} student(s)</p>
             <div class="table-card">
                 <h3 style="margin-bottom:16px;">All Students</h3>
                 <table class="results-table">
