@@ -28,7 +28,7 @@
                 {% if error %}
                 <div class="alert alert-error">{{ error }}</div>
                 {% endif %}
-                <form method="POST" action="/teacher/scores">
+                <form method="POST" action="{{ url_for('teacher_scores') }}">
                     <div class="form-row">
                         <div class="form-group">
                             <label>Filter by Class</label>
@@ -46,6 +46,15 @@
                                 <option value="Basic 5" {% if class_filter == 'Basic 5' %}selected{% endif %}>Basic 5</option>
                             </select>
                         </div>
+                        <div class="form-group">
+                            <label>Filter by Section</label>
+                            <select name="section_filter" onchange="this.form.submit()">
+                            <option value="">All Sections</option>
+                            {% for s in ['Conventional','Islamiyya','Tahfeez'] %}
+                            <option value="{{ s }}" {% if section_filter == s %}selected{% endif %}>{{ s }}</option>
+                            {% endfor %}
+                            </select>
+                        </div>
                     </div>
                     
                     <div class="form-row">
@@ -54,7 +63,7 @@
                             <select name="student_id" id="student_select" onchange="updateSubjects()" required>
                                 <option value="">Select Student</option>
                                 {% for s in students %}
-                                <option value="{{ s.id }}" data-class="{{ s.class }}">{{ s.full_name }} ({{ s.class }})</option>
+                                <option value="{{ s.id }}" data-class="{{ s.class }}">{{ s.full_name }} ({{ s.class }} - {{ s.section }})</option>
                                 {% endfor %}
                             </select>
                         </div>

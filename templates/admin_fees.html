@@ -1,85 +1,265 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Assibyan Islamic Academy - Manage Fees</title>
+
     <link
-        href="https://fonts.googleapis.com/css2?family=Playfair Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 
 <body class="admin">
+
     <div class="dashboard-container">
+
         {% include 'admin_sidebar.html' %}
+
         <div class="main-content">
+
+            <!-- Page Header -->
             <div class="topbar">
                 <h1>💰 Manage Fees</h1>
                 <div class="user-badge">ADMIN</div>
             </div>
+
+            <!-- Add Fee Record -->
             <div class="admin-form-card">
+
                 <h3>➕ Add Fee Record</h3>
-                {% if success %}<div class="alert alert-success">{{ success }}</div>{% endif %}
-                <form method="POST" action="/admin/fees">
+
+                {% if success %}
+                <div class="alert alert-success">
+                    {{ success }}
+                </div>
+                {% endif %}
+
+                <form method="POST" action="{{ url_for('admin_fees') }}">
+
                     <div class="form-row">
+
                         <div class="form-group">
-                            <label>Student</label>
-                            <select name="student_id" required>
+                            <label for="student_id">Student</label>
+
+                            <select name="student_id" id="student_id" required>
                                 <option value="">Select Student</option>
+
                                 {% for student in students %}
-                                <option value="{{ student.id }}">{{ student.full_name }}</option>
+                                <option value="{{ student.id }}">
+                                    {{ student.full_name }}
+                                </option>
                                 {% endfor %}
+
                             </select>
                         </div>
+
                         <div class="form-group">
-                            <label>Term</label>
-                            <select name="term" required>
+                            <label for="term">Term</label>
+
+                            <select name="term" id="term" required>
                                 <option value="1st">1st Term</option>
                                 <option value="2nd">2nd Term</option>
                                 <option value="3rd">3rd Term</option>
                             </select>
                         </div>
+
                     </div>
+
                     <div class="form-row">
+
                         <div class="form-group">
-                            <label>Session</label>
-                            <input type="text" name="session" placeholder="e.g 2024/2025" required>
+                            <label for="session">Session</label>
+
+                            <input
+                                type="text"
+                                name="session"
+                                id="session"
+                                placeholder="e.g. 2026/2027"
+                                required>
                         </div>
 
                         <div class="form-group">
-                            <label>Fee Type</label>
-                            <select name="fee_type" required>
+                            <label for="fee_type">Fee Type</label>
+
+                            <select name="fee_type" id="fee_type" required>
                                 <option value="school">School Fee</option>
                                 <option value="exam">Exam Fee</option>
                             </select>
                         </div>
 
                         <div class="form-group">
-                            <label>Total Amount (₦)</label>
-                            <input type="number" name="amount" placeholder="e.g 50000" required>
+                            <label for="amount">Total Amount (₦)</label>
+
+                            <input
+                                type="number"
+                                name="amount"
+                                id="amount"
+                                min="0"
+                                step="0.01"
+                                placeholder="e.g. 50000"
+                                required>
                         </div>
+
                     </div>
+
                     <div class="form-row">
+
                         <div class="form-group">
-                            <label>Amount Paid (₦)</label>
-                            <input type="number" name="amount_paid" placeholder="e.g 25000" required>
+                            <label for="amount_paid">Amount Paid (₦)</label>
+
+                            <input
+                                type="number"
+                                name="amount_paid"
+                                id="amount_paid"
+                                min="0"
+                                step="0.01"
+                                placeholder="e.g. 25000"
+                                required>
                         </div>
+
                         <div class="form-group">
-                            <label>Due Date</label>
-                            <input type="date" name="due_date" required>
+                            <label for="due_date">Due Date</label>
+
+                            <input
+                                type="date"
+                                name="due_date"
+                                id="due_date"
+                                required>
                         </div>
+
                     </div>
-                    <button type="submit" class="btn-primary">Add Fee Record</button>
+
+                    <button type="submit" class="btn-primary">
+                        Add Fee Record
+                    </button>
+
                 </form>
+
             </div>
+
+            <!-- Fee Filters -->
+            <form
+                method="GET"
+                action="{{ url_for('admin_fees') }}"
+                class="filter-bar"
+                style="margin-bottom:16px; flex-wrap:wrap; gap:12px;">
+
+                <!-- Class Filter -->
+                <select name="aji">
+                    <option value="">All Classes</option>
+
+                    {% for c in [
+                        'Play Pen 1',
+                        'Play Pen 2',
+                        'Nursery 1',
+                        'Nursery 2',
+                        'Nursery 3',
+                        'Basic 1',
+                        'Basic 2',
+                        'Basic 3',
+                        'Basic 4',
+                        'Basic 5'
+                    ] %}
+
+                    <option
+                        value="{{ c }}"
+                        {% if ajin_da_aka_zaba == c %}selected{% endif %}>
+                        {{ c }}
+                    </option>
+
+                    {% endfor %}
+                </select>
+
+                <!-- Section Filter -->
+                <select name="sashe">
+                    <option value="">All Sections</option>
+
+                    {% for s in ['Conventional', 'Islamiyya', 'Tahfeez'] %}
+
+                    <option
+                        value="{{ s }}"
+                        {% if sashen_da_aka_zaba == s %}selected{% endif %}>
+                        {{ s }}
+                    </option>
+
+                    {% endfor %}
+                </select>
+
+                <!-- Academic Session Filter -->
+                <select name="zangon">
+                    <option value="">All Sessions</option>
+
+                    {% for z in zangunan_da_ake_da %}
+
+                    <option
+                        value="{{ z }}"
+                        {% if zangon_da_aka_zaba == z %}selected{% endif %}>
+                        {{ z }}
+                    </option>
+
+                    {% endfor %}
+                </select>
+
+                <!-- Fee Type Filter -->
+                <select name="nau">
+                    <option value="">School + Exam Fees</option>
+
+                    <option
+                        value="school"
+                        {% if nau_in_da_aka_zaba == 'school' %}selected{% endif %}>
+                        School Fee
+                    </option>
+
+                    <option
+                        value="exam"
+                        {% if nau_in_da_aka_zaba == 'exam' %}selected{% endif %}>
+                        Exam Fee
+                    </option>
+                </select>
+
+                <button type="submit" class="btn-filter">
+                    🔍 Filter
+                </button>
+
+                <a href="{{ url_for('admin_fees') }}" class="btn-view">
+                    Clear
+                </a>
+
+            </form>
+
+            <!-- Fee Records Table -->
             <div class="table-card">
-                <h3 style="margin-bottom:16px; font-family:'Playfair Display',serif;">All Fee Records</h3>
+
+                <h3 style="margin-bottom:16px;">
+                    Fee Records
+                </h3>
+
+                {% if not an_yi_tace %}
+
+                <p class="no-data">
+                    Choose at least one filter above to see fee records.
+                </p>
+
+                {% else %}
+
+                <p style="font-size:13px; color:#7a8aaa; margin-bottom:8px;">
+                    Showing {{ fees|length }} record(s)
+                </p>
+
                 <table class="results-table">
+
                     <thead>
                         <tr>
                             <th>Student</th>
+                            <th>Class</th>
+                            <th>Section</th>
                             <th>Term</th>
                             <th>Session</th>
                             <th>Type</th>
@@ -90,31 +270,72 @@
                             <th>Action</th>
                         </tr>
                     </thead>
+
                     <tbody>
+
                         {% for f in fees %}
+
                         <tr>
+
                             <td>{{ f.full_name }}</td>
+
+                            <td>{{ f['class'] }}</td>
+
+                            <td>{{ f.section }}</td>
+
                             <td>{{ f.term }}</td>
+
                             <td>{{ f.session }}</td>
+
                             <td>{{ f.fee_type|capitalize }}</td>
+
                             <td>₦{{ f.amount|int }}</td>
+
                             <td>₦{{ f.amount_paid|int }}</td>
-                            <td>₦{{ (f.amount - f.amount_paid)|int }}</td>
-                            <td><span class="status-badge status-{{ f.status }}">{{ f.status|upper }}</span></td>
+
                             <td>
-                                <a href="/admin/fees/delete/{{ f.id }}" onclick="return confirm('Delete this record?')" class="btn-delete">🗑️</a>                       
+                                ₦{{ (f.amount - f.amount_paid)|int }}
+                            </td>
+
+                            <td>
+                                <span class="status-badge status-{{ f.status }}">
+                                    {{ f.status|upper }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <a
+                                    href="{{ url_for('delete_fee', id=f.id) }}"
+                                    onclick="return confirm('Are you sure you want to delete this fee record?')"
+                                    class="btn-delete"
+                                    title="Delete fee record">
+                                    🗑️
+                                </a>
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="11" class="no-data">
+                                No fee records match this filter.
                             </td>
                         </tr>
-                        {% else %}
-                        <tr>
-                            <td colspan="9" class="no-data">No fee records found.</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-</body>
 
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
 </html>

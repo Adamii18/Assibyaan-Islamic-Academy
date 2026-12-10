@@ -38,7 +38,18 @@
                         </div>
                         <div class="form-group">
                             <label>Subjects Teaching</label>
-                            <input type="text" name="subjects" value="{{ teacher.subjects if teacher else '' }}" placeholder="e.g Al-Quran, Islamic Studies">
+                            {% set subjects_now = (teacher.subjects.split(', ') if teacher and teacher.subjects else []) %}
+                            <div class="form-group">
+                            <label>Subjects Teaching (tick all that apply)</label>
+                            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:8px;">
+                            {% for f in fannoni %}
+                            <label style="display:flex; align-items:center; gap:8px; font-weight:400;">
+                            <input type="checkbox" name="subjects" value="{{ f }}" style="width:auto; padding:0;"
+                            {% if f in subjects_now %}checked{% endif %}> {{ f }}
+                            </label>
+                            {% endfor %}
+                            </div>
+                            </div>
                         </div>
                     </div>
                     <div class="form-group">

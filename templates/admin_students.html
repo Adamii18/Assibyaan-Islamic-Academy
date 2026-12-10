@@ -195,11 +195,16 @@
                     </div>
                     
                     <!-- Added Fields (Step 1) -->
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Subjects Teaching (comma-separated)</label>
-                            <input type="text" name="subjects" placeholder="e.g Al-Quran, Islamic Studies">
-                        </div>
+                    <div class="form-group">
+                        <label>Subjects Teaching (tick all that apply)</label>
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:8px;">
+                             {% for f in fannoni %}
+                            <label style="display:flex; align-items:center; gap:8px; font-weight:400;">
+                            <input type="checkbox" name="subjects" value="{{ f }}" style="width:auto; padding:0;"> {{ f }}
+                            </label>
+                             {% endfor %}
+                            </div>
+                            </div>
                         <div class="form-group">
                             <label>Phone</label>
                             <input type="text" name="phone" placeholder="e.g 08012345678">

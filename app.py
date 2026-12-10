@@ -1,3 +1,7 @@
+import hmac
+import hashlib
+import json
+import mysql.connector
 import cloudinary
 import cloudinary.uploader
 from config import CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET
@@ -10,12 +14,24 @@ from config import MAIL_EMAIL, MAIL_PASSWORD
 from datetime import datetime, timedelta
 from datetime import timedelta, datetime
 from flask import Flask, render_template, request, redirect, url_for, session
+from config import SECRET_KEY, PAYSTACK_SECRET_KEY, PAYSTACK_PUBLIC_KEY, PAYSTACK_SUBACCOUNT, SITE_URL
 from database import get_connection 
-from config import SECRET_KEY, PAYSTACK_SECRET_KEY, PAYSTACK_PUBLIC_KEY, PAYSTACK_SUBACCOUNT
 import bcrypt
 import requests
 import os
 app = Flask(__name__, static_folder='static', static_url_path='/static')
+# ── SUBJECT LIST ──
+# HOW TO ADD A NEW SUBJECT: write its name in capital letters inside quotes,
+# put a comma after it, and add it on the line marked below. Save and push. Done.
+JERIN_FANNONI = [
+    'AL-QURAN', 'AL-HADEETH', 'AL-TAUHEED', 'AL-FIQHU', 'AL-HURUF', 'AL-ARQAM',
+    'NUMERACY', 'LITERACY', 'SOCIAL SCIENCE', 'NURSERY NORMS', 'QADDU',
+    # ADD THE 12th SUBJECT ABOVE THIS LINE, for example:  'COMPUTER',
+]
+
+@app.context_processor
+def ba_da_fannoni():
+    return {'fannoni': JERIN_FANNONI}
 app.secret_key = SECRET_KEY
 app.permanent_session_lifetime = timedelta(minutes=30)
 
@@ -562,50 +578,79 @@ def pay_confirm(fee_id):
         return f"<h2 style='font-family:sans-serif; padding:40px;'>Payment initialization failed: {data.get('message', 'Unknown error')}<br><br><a href='/fees'>← Back to Fees</a></h2>"
 
 # Verify Payment route
-@app.route('/verify_payment')
-def verify_payment():
-    if 'user_id' not in session:
-        return redirect(url_for('login'))
-
-    reference = request.args.get('reference')
-    if not reference:
-        return redirect(url_for('fees'))
-
-    headers = {'Authorization': f'Bearer {PAYSTACK_SECRET_KEY}'}
-    response = requests.get(
+def sabunta_biyan_kudi(reference):
+    kanun_aiki = {'Authorization': f'Bearer {PAYSTACK_SECRET_KEY}'}
+    amsa = requests.get(
         f'https://api.paystack.co/transaction/verify/{reference}',
-        headers=headers
-    )
-    data = response.json()
+        headers=kanun_aiki, timeout=20
+    ).json()
 
-    if data['status'] and data['data']['status'] == 'success':
-        metadata = data['data'].get('metadata', {})
-        fee_id = metadata.get('fee_id')
-        balance_paid = metadata.get('balance')
+    if not amsa.get('status') or amsa['data']['status'] != 'success':
+        return False
 
-        conn = get_connection()
+    bayanai = amsa['data'].get('metadata') or {}
+    fee_id = bayanai.get('fee_id')
+    kudin_makaranta = bayanai.get('balance')
+    if fee_id is None or kudin_makaranta is None:
+        return False
+    if amsa['data']['amount'] < int(float(kudin_makaranta) * 100):
+        return False
+
+    conn = get_connection()
+    try:
         cursor = conn.cursor(dictionary=True)
+        conn.start_transaction()
+        try:
+            cursor.execute(
+                "INSERT INTO payments (reference, fee_id, student_id, amount) VALUES (%s, %s, %s, %s)",
+                (reference, fee_id, bayanai.get('student_id'), kudin_makaranta)
+            )
+        except mysql.connector.IntegrityError:
+            conn.rollback()
+            return True
+
         cursor.execute("SELECT * FROM fees WHERE id = %s", (fee_id,))
         fee = cursor.fetchone()
+        if not fee:
+            conn.rollback()
+            return False
 
-        new_amount_paid = float(fee['amount_paid']) + float(balance_paid)
-
-        if new_amount_paid >= float(fee['amount']):
-            status = 'paid'
-        else:
-            status = 'partial'
-
+        sabon_adadi = float(fee['amount_paid']) + float(kudin_makaranta)
+        matsayi = 'paid' if sabon_adadi >= float(fee['amount']) else 'partial'
         cursor.execute(
             "UPDATE fees SET amount_paid = %s, status = %s WHERE id = %s",
-            (new_amount_paid, status, fee_id)
+            (sabon_adadi, matsayi, fee_id)
         )
         conn.commit()
+        return True
+    finally:
         conn.close()
 
+
+@app.route('/verify_payment')
+def verify_payment():
+    reference = request.args.get('reference') or request.args.get('trxref')
+    if reference:
+        sabunta_biyan_kudi(reference)
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
     return redirect(url_for('fees'))
 
 
+@app.route('/paystack_webhook', methods=['POST'])
+def paystack_webhook():
+    sa_hannu = request.headers.get('x-paystack-signature', '')
+    jikin_sako = request.get_data()
+    sa_hannu_na_gaskiya = hmac.new(
+        PAYSTACK_SECRET_KEY.encode('utf-8'), jikin_sako, hashlib.sha512
+    ).hexdigest()
+    if not hmac.compare_digest(sa_hannu, sa_hannu_na_gaskiya):
+        return 'invalid signature', 401
 
+    lamari = json.loads(jikin_sako)
+    if lamari.get('event') == 'charge.success':
+        sabunta_biyan_kudi(lamari['data']['reference'])
+    return 'ok', 200
 # Student Profile
 @app.route('/profile', methods=['GET', 'POST'])
 def student_profile():
@@ -909,7 +954,7 @@ def admin_students():
 
         elif member_type == 'staff':
             role = request.form.get('role')
-            subjects = request.form.get('subjects', '')
+            subjects = ', '.join(request.form.getlist('subjects'))
             phone = request.form.get('phone', '')
             assigned_classes_list = request.form.getlist('assigned_classes')
             assigned_classes = ', '.join(assigned_classes_list)
@@ -1047,7 +1092,7 @@ def admin_teacher_detail(id):
         full_name = request.form['full_name']
         email = request.form['email']
         phone = request.form.get('phone', '')
-        subjects = request.form.get('subjects', '')
+        subjects = ', '.join(request.form.getlist('subjects'))
         qualification = request.form.get('qualification', '')
         assigned_classes_list = request.form.getlist('assigned_classes')
         assigned_classes = ', '.join(assigned_classes_list)
@@ -1232,6 +1277,12 @@ def admin_fees():
     cursor = conn.cursor(dictionary=True)
     success = None
 
+    # Initialize filters for both GET and POST requests.
+    ajin_da_aka_zaba = request.args.get('aji', '')
+    sashen_da_aka_zaba = request.args.get('sashe', '')
+    zangon_da_aka_zaba = request.args.get('zangon', '')
+    nau_in_da_aka_zaba = request.args.get('nau', '')
+
     if request.method == 'POST':
         student_id = request.form['student_id']
         term = request.form['term']
@@ -1255,8 +1306,34 @@ def admin_fees():
         conn.commit()
         success = 'Fee record added successfully!'
 
-    cursor.execute("SELECT fees.*, users.full_name FROM fees JOIN users ON fees.student_id = users.id ORDER BY fees.id DESC")
-    fees = cursor.fetchall()
+    an_yi_tace = any([ajin_da_aka_zaba, sashen_da_aka_zaba, zangon_da_aka_zaba, nau_in_da_aka_zaba])
+    fees = []
+
+    if an_yi_tace:
+        sharudda = []
+        kimomi = []
+        if ajin_da_aka_zaba:
+            sharudda.append("users.class = %s")
+            kimomi.append(ajin_da_aka_zaba)
+        if sashen_da_aka_zaba:
+            sharudda.append("users.section LIKE %s")
+            kimomi.append(f"%{sashen_da_aka_zaba}%")
+        if zangon_da_aka_zaba:
+            sharudda.append("fees.session = %s")
+            kimomi.append(zangon_da_aka_zaba)
+        if nau_in_da_aka_zaba:
+            sharudda.append("fees.fee_type = %s")
+            kimomi.append(nau_in_da_aka_zaba)
+
+        tambaya = ("SELECT fees.*, users.full_name, users.class, users.section "
+                   "FROM fees JOIN users ON fees.student_id = users.id "
+                   "WHERE " + " AND ".join(sharudda) +
+                   " ORDER BY users.full_name, fees.term")
+        cursor.execute(tambaya, tuple(kimomi))
+        fees = cursor.fetchall()
+
+    cursor.execute("SELECT DISTINCT session FROM fees ORDER BY session DESC")
+    zangunan_da_ake_da = [layi['session'] for layi in cursor.fetchall()]
     cursor.execute("SELECT id, full_name FROM users WHERE role = 'student'")
     students = cursor.fetchall()
     conn.close()
@@ -1265,7 +1342,13 @@ def admin_fees():
         fees=fees,
         students=students,
         success=success,
-        active='fees'
+        active='fees',
+        an_yi_tace=an_yi_tace,
+        ajin_da_aka_zaba=ajin_da_aka_zaba,
+        sashen_da_aka_zaba=sashen_da_aka_zaba,
+        zangon_da_aka_zaba=zangon_da_aka_zaba,
+        nau_in_da_aka_zaba=nau_in_da_aka_zaba,
+        zangunan_da_ake_da=zangunan_da_ake_da
     )
 
 
@@ -1627,72 +1710,91 @@ def teacher_scores():
     cursor = conn.cursor(dictionary=True)
     success = None
     error = None
-    class_filter = request.args.get('class_filter', '')
 
-    if request.method == 'POST':
-        class_filter = request.form.get('class_filter', '')
+    # Read filters for both GET and POST requests.
+    class_filter = request.values.get('class_filter', '')
+    section_filter = request.values.get('section_filter', '')
 
-        if request.form.get('ca1_score', '') != '':
-            student_id = request.form['student_id']
-            subject = request.form['subject']
-            ca1_score = float(request.form['ca1_score'])
-            ca2_score = float(request.form['ca2_score'])
-            exam_score = float(request.form['exam_score'])
-            total_score = ca1_score + ca2_score + exam_score
-            term = request.form['term']
-            academic_session = request.form['session']
-            teacher_comment = request.form.get('teacher_comment', '')
+    if request.method == 'POST' and request.form.get('ca1_score', '') != '':
+        student_id = request.form['student_id']
+        subject = request.form['subject']
+        ca1_score = float(request.form['ca1_score'])
+        ca2_score = float(request.form['ca2_score'])
+        exam_score = float(request.form['exam_score'])
+        total_score = ca1_score + ca2_score + exam_score
+        term = request.form['term']
+        academic_session = request.form['session']
+        teacher_comment = request.form.get('teacher_comment', '')
 
-            if total_score >= 75:
-                grade = 'A'
-            elif total_score >= 65:
-                grade = 'B'
-            elif total_score >= 55:
-                grade = 'C'
-            elif total_score >= 45:
-                grade = 'D'
-            elif total_score >= 35:
-                grade = 'E'
-            else:
-                grade = 'F'
+        if total_score >= 75:
+            grade = 'A'
+        elif total_score >= 65:
+            grade = 'B'
+        elif total_score >= 55:
+            grade = 'C'
+        elif total_score >= 45:
+            grade = 'D'
+        elif total_score >= 35:
+            grade = 'E'
+        else:
+            grade = 'F'
 
-            try:
-                cursor.execute(
-                    """INSERT INTO results
-                    (student_id, subject, ca1_score, ca2_score, exam_score, total_score, grade, term, session, teacher_comment)
-                    VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
-                    (student_id, subject, ca1_score, ca2_score, exam_score, total_score, grade, term, academic_session, teacher_comment)
-                )
-                conn.commit()
-                success = 'Scores saved successfully!'
-            except Exception as e:
-                error = 'Error saving scores. Please try again.'
+        try:
+            cursor.execute(
+                """INSERT INTO results
+                (student_id, subject, ca1_score, ca2_score, exam_score,
+                 total_score, grade, term, session, teacher_comment)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
+                (student_id, subject, ca1_score, ca2_score, exam_score,
+                 total_score, grade, term, academic_session, teacher_comment)
+            )
+            conn.commit()
+            success = 'Scores saved successfully!'
+        except Exception:
+            conn.rollback()
+            error = 'Error saving scores. Please try again.'
+
+    # Always execute the student SELECT before calling fetchall(), including on GET.
+    sharudda = ["role = 'student'"]
+    kimomi = []
 
     if class_filter:
-        cursor.execute(
-            "SELECT id, full_name, class FROM users WHERE role = 'student' AND class = %s ORDER BY full_name",
-            (class_filter,)
-        )
-    else:
-        cursor.execute("SELECT id, full_name, class FROM users WHERE role = 'student' ORDER BY full_name")
+        sharudda.append("class = %s")
+        kimomi.append(class_filter)
 
-    students = cursor.fetchall()
+    if section_filter:
+        sharudda.append("section LIKE %s")
+        kimomi.append(f"%{section_filter}%")
+
     cursor.execute(
-        "SELECT results.*, users.full_name FROM results JOIN users ON results.student_id = users.id ORDER BY results.id DESC LIMIT 10"
+        "SELECT id, full_name, class, section FROM users WHERE "
+        + " AND ".join(sharudda)
+        + " ORDER BY full_name",
+        tuple(kimomi)
+    )
+    students = cursor.fetchall()
+
+    cursor.execute(
+        """SELECT results.*, users.full_name
+        FROM results
+        JOIN users ON results.student_id = users.id
+        ORDER BY results.id DESC
+        LIMIT 10"""
     )
     recent = cursor.fetchall()
     conn.close()
 
-    return render_template('teacher_scores.html',
+    return render_template(
+        'teacher_scores.html',
         students=students,
         recent=recent,
         success=success,
         error=error,
         class_filter=class_filter,
+        section_filter=section_filter,
         name=session['full_name'],
         active='scores'
     )
-
 
 
 # Teacher Behaviors
