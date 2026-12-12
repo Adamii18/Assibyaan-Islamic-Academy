@@ -17,11 +17,11 @@
             </div>
 
             {% if success %}<div class="alert alert-success">{{ success }}</div>{% endif %}
+            {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
 
             <div class="teacher-profile-card">
                 {% if student.passport and student.passport != 'default.png' %}
-                <img src="{{ student.passport|mahadin_hoto }}"
-                     style="width:80px;height:90px;border-radius:8px;object-fit:cover;">
+                <img src="{{ student.passport|mahadin_hoto }}" style="width:80px;height:90px;border-radius:8px;object-fit:cover;">
                 {% else %}
                 <div class="teacher-avatar">👤</div>
                 {% endif %}
@@ -29,8 +29,9 @@
                     <h2>{{ student.full_name }}</h2>
                     <p>Admission No: <strong>{{ student.admission_number or 'Not assigned' }}</strong></p>
                     <div class="teacher-subjects">
-                        <span class="subject-tag">{{ student.class }}</span>
-                        <span class="subject-tag">{{ student.section }}</span>
+                        {% for layi in sashe_na_dalibi %}
+                        <span class="subject-tag">{{ layi.section }}: {{ layi['class'] }}</span>
+                        {% endfor %}
                     </div>
                 </div>
             </div>
@@ -48,25 +49,26 @@
                             <input type="number" name="age" value="{{ student.age or '' }}">
                         </div>
                     </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Class</label>
-                            <select name="class" required>
-                                {% for c in ['Play Pen 1','Play Pen 2','Nursery 1','Nursery 2','Nursery 3','Basic 1','Basic 2','Basic 3','Basic 4','Basic 5'] %}
-                                <option value="{{ c }}" {% if student.class == c %}selected{% endif %}>{{ c }}</option>
+
+                    <div class="form-group">
+                        <label>Sections and class for each section (tick the sections the student attends)</label>
+                        {% for s in jerin_sashe %}
+                        {% set layin = sashe_na_dalibi|selectattr('section', 'equalto', s)|list %}
+                        <div style="display:flex; gap:12px; align-items:center; margin-bottom:8px; flex-wrap:wrap;">
+                            <label style="display:flex; align-items:center; gap:6px; min-width:150px; font-weight:400;">
+                                <input type="checkbox" name="sections" value="{{ s }}" style="width:auto;" {% if layin %}checked{% endif %}>
+                                {{ s }}
+                            </label>
+                            <select name="class_{{ s }}" style="flex:1; min-width:150px;">
+                                <option value="">-- class in {{ s }} --</option>
+                                {% for c in jerin_aji %}
+                                <option value="{{ c }}" {% if layin and layin[0]['class'] is equalto c %}selected{% endif %}>{{ c }}</option>
                                 {% endfor %}
                             </select>
                         </div>
-                        <div class="form-group">
-                            <label>Section</label>
-                            <select name="section" multiple size="3" style="width:100%; padding:10px;" required>
-                                {% set current_sections = (student.section.split(', ') if student.section else []) %}
-                                {% for s in ['Conventional','Islamiyya','Tahfeez'] %}
-                                <option value="{{ s }}" {% if s in current_sections %}selected{% endif %}>{{ s }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
+                        {% endfor %}
                     </div>
+
                     <div class="form-row">
                         <div class="form-group">
                             <label>Guardian Name</label>

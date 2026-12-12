@@ -86,7 +86,7 @@
                 <h1>{{ info.school_name }}</h1>
                 <p>{{ info.address }}</p>
                 <p>📞 {{ info.phone }} | ✉️ {{ info.email }}</p>
-                <span class="report-title">{{ student.section }} Section Report Card</span>
+                <span class="report-title">{{ section }} Section Report Card</span>
             </div>
             <div style="width:70px;"></div>
         </div>
@@ -99,8 +99,8 @@
             {% endif %}
             <div class="student-details">
                 <div class="detail-item"><label>Name</label><p>{{ student.full_name }}</p></div>
-                <div class="detail-item"><label>Class</label><p>{{ student.class }}</p></div>
-                <div class="detail-item"><label>Section</label><p>{{ student.section }}</p></div>
+                <div class="detail-item"><label>Class</label><p>{{ class_name }}</p></div>
+                <div class="detail-item"><label>Section</label><p>{{ section }}</p></div>
                 <div class="detail-item"><label>House</label><p>{{ student.house or 'N/A' }}</p></div>
                 <div class="detail-item"><label>Term</label><p>{{ term }} Term</p></div>
                 <div class="detail-item"><label>Session</label><p>{{ academic_session }}</p></div>

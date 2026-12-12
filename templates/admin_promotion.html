@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Promotion Review</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="admin">
+    <div class="dashboard-container">
+        {% include 'admin_sidebar.html' %}
+        <div class="main-content">
+            <div class="topbar">
+                <h1>🎓 Promotion Review</h1>
+                <div class="user-badge">ADMIN</div>
+            </div>
+
+            {% if success %}<div class="alert alert-success">{{ success }}</div>{% endif %}
+            {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+
+            <form method="GET" class="filter-bar" style="margin-bottom:16px;">
+                <input type="text" name="session" value="{{ sess }}" placeholder="Session e.g 2025/2026" required>
+                <button type="submit" class="btn-filter">Show</button>
+            </form>
+
+            {% if sess %}
+            <div class="table-card">
+                <p style="font-size:12px; color:#7a8aaa; margin-bottom:12px;">
+                    Rule: average of the session at least 50 moves the student up one class. Basic 5 passed = graduated.
+                    Revert puts a student back. Override moves a held student up anyway.
+                </p>
+                <table class="results-table">
+                    <thead><tr><th>Student</th><th>Admission No</th><th>Average</th><th>Movement</th><th>Action</th></tr></thead>
+                    <tbody>
+                        {% for s in students %}
+                        <tr>
+                            <td>{{ s.name }}</td>
+                            <td>{{ s.adm or '-' }}</td>
+                            <td>{{ s.average|round(1) if s.average is not none else 'No results' }}</td>
+                            <td>
+                                {% for l in s.lines %}
+                                <div>{{ l.section }}: {{ l.from_class }} &rarr; {{ l.to_class }}
+                                    <span class="subject-tag">{{ l.action|replace('_', ' ') }}</span></div>
+                                {% endfor %}
+                            </td>
+                            <td>
+                                {% if s.can_revert %}
+                                <form method="POST" action="/admin/promotion?session={{ sess }}" style="display:inline;">
+                                    <input type="hidden" name="action" value="revert">
+                                    <input type="hidden" name="student_id" value="{{ s.id }}">
+                                    <input type="hidden" name="session" value="{{ sess }}">
+                                    <button type="submit" class="btn-view" onclick="return confirm('Put this student back in the previous class?')">↩ Revert</button>
+                                </form>
+                                {% endif %}
+                                {% if s.can_override %}
+                                <form method="POST" action="/admin/promotion?session={{ sess }}" style="display:inline;">
+                                    <input type="hidden" name="action" value="override">
+                                    <input type="hidden" name="student_id" value="{{ s.id }}">
+                                    <input type="hidden" name="session" value="{{ sess }}">
+                                    <button type="submit" class="btn-primary" onclick="return confirm('Promote this student anyway?')">⬆ Promote anyway</button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5" class="no-data">No promotion record for this session.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

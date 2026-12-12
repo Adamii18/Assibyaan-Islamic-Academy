@@ -1,169 +1,40 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Assibyan Islamic Academy - FAQs</title>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap"
-        rel="stylesheet">
+    <title>Assibyaan Islamic Academy - Student FAQs</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .faq-item { background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px; box-shadow:0 2px 12px #0d1b3e11; }
+        .faq-item summary { cursor:pointer; font-weight:600; color:#0d1b3e; font-size:15px; }
+        .faq-item p { margin-top:10px; color:#4a5a7a; font-size:14px; line-height:1.6; }
+    </style>
 </head>
-
-<body>
+<body class="student-body">
     <div class="dashboard-container">
-
         {% include 'sidebar.html' %}
-
-        <!-- Main Content -->
         <div class="main-content">
             <div class="topbar">
-                <h1>💬 FAQs</h1>
-                <div class="user-badge">{{ role|upper }}</div>
+                <h1>❓ FAQs</h1>
+                <div class="user-badge">STUDENT</div>
             </div>
+            <p style="color:#4a5a7a; margin-bottom:20px;">Answers to common questions for parents and students.</p>
+            <details class="faq-item"><summary>How do I log in?</summary><p>Use your <strong>admission number</strong> (for example ASI/2026/001) and the password the school gave you. If you forget the password, use <strong>Forgot Password</strong> on the login page. The reset link is sent to your guardian's email and expires in 30 minutes.</p></details>
+            <details class="faq-item"><summary>My child attends two sections. Where do I see each one?</summary><p>Open <strong>Fees</strong> or <strong>Results</strong>. Each section has its own tab, and the class of that section is written next to it. Choose the tab you need.</p></details>
+            <details class="faq-item"><summary>How do I pay a school fee or an exam fee?</summary><p>Open <strong>School Fees</strong>. Choose the <strong>section</strong>, then the <strong>fee type</strong> (School Fee or Exam Fee), then the <strong>term</strong> and <strong>session</strong>. Press <strong>Pay Now</strong> on the record you want to pay. Payment is made securely through Paystack. A ₦150 service charge is added to each payment.</p></details>
+            <details class="faq-item"><summary>Why does my payment show as unpaid after I paid?</summary><p>Payments are confirmed by Paystack and then by the school system. This can take a few minutes. Refresh the page after a short wait. If it still shows unpaid, send the Paystack receipt to the school office.</p></details>
+            <details class="faq-item"><summary>Why can't I see my child's results for this term?</summary><p>The school releases each term's results when they are ready. Previous terms are always available. If the current term is not released yet, the page shows a message. Please wait for the school to release it.</p></details>
+            <details class="faq-item"><summary>How do I print a report card?</summary><p>Open <strong>Results</strong>, choose the section, term and session, then press <strong>Print Report Card</strong>. The report card prints only the section you chose. Use your browser's print option to save it as PDF.</p></details>
+            <details class="faq-item"><summary>What is the position on the report card?</summary><p>The position is the rank among students of the same class and section for that term. It is shown only when the term has been released.</p></details>
+            <details class="faq-item"><summary>Why do I see a fee in every section?</summary><p>Fees recorded before the school introduced sections are shown in every section tab so that no record is lost. The school office can tell you how each one applies.</p></details>
+            <details class="faq-item"><summary>Where do I see my teachers?</summary><p>Open <strong>My Teachers</strong>. It shows the teachers who teach your class and section.</p></details>
+            <details class="faq-item"><summary>How do I change my photo?</summary><p>Open <strong>My Profile</strong> and upload a new passport photo. Your admission number and other official details are managed by the school office.</p></details>
+            <details class="faq-item"><summary>Why can't I change my class or section?</summary><p>Only the school administration can change a student's class or section. Contact the school office if something is wrong.</p></details>
 
-            <!-- FAQs Hero Section -->
-            <div class="faqs-hero">
-                <h2>Frequently Asked Questions</h2>
-                <p>Find answers to common questions about MySchoolPortal</p>
-            </div>
-
-            <!-- FAQs List -->
-            <div class="faqs-list">
-
-                <div class="faq-item">
-                    <div class="faq-question" onclick="toggleFaq(this)">
-                        <div class="faq-question-text">
-                            <span class="faq-number">Q1</span>
-                            <span>How do I view my results?</span>
-                        </div>
-                        <span class="faq-icon">+</span>
-                    </div>
-                    <div class="faq-answer">
-                        Click on <strong>Results</strong> in the sidebar menu. You can filter your results by term and
-                        academic session using the dropdown filters at the top of the page.
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question" onclick="toggleFaq(this)">
-                        <div class="faq-question-text">
-                            <span class="faq-number">Q2</span>
-                            <span>How do I check my school fees balance?</span>
-                        </div>
-                        <span class="faq-icon">+</span>
-                    </div>
-                    <div class="faq-answer">
-                        Navigate to <strong>School Fees</strong> in the menu. You will see an overview of your total fees,
-                        amount paid, and remaining balance. Click the <strong>Pay</strong> button to process payments via Paystack.
-                    </div>
-                </div>
-
-                
-                
-                <div class="faq-item">
-                    <div class="faq-question" onclick="toggleFaq(this)">
-                        <div class="faq-question-text">
-                            <span class="faq-number">Q5</span>
-                            <span>How is my class position calculated?</span>
-                        </div>
-                        <span class="faq-icon">+</span>
-                    </div>
-                    <div class="faq-answer">
-                        Your position is determined by your total score across all subjects for a specific term. Students are ranked
-                        from highest to lowest total score, with 1st position being the highest performer.
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question" onclick="toggleFaq(this)">
-                        <div class="faq-question-text">
-                            <span class="faq-number">Q6</span>
-                            <span>I forgot my password. What should I do?</span>
-                        </div>
-                        <span class="faq-icon">+</span>
-                    </div>
-                    <div class="faq-answer">
-                        Use the <strong>Forgot Password</strong> link on the login page. Enter your email address and you will receive
-                        a password reset link. Follow the instructions to create a new password.
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question" onclick="toggleFaq(this)">
-                        <div class="faq-question-text">
-                            <span class="faq-number">Q7</span>
-                            <span>Is my data safe on Assibyaan-Islamic-Academy Portal?</span>
-                        </div>
-                        <span class="faq-icon">+</span>
-                    </div>
-                    <div class="faq-answer">
-                        Yes! Your data is protected using industry-standard encryption and hashing. Passwords are securely encrypted,
-                        and personal information is only accessible to you and authorized administrators.
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question" onclick="toggleFaq(this)">
-                        <div class="faq-question-text">
-                            <span class="faq-number">Q8</span>
-                            <span>How do I pay my school fees?</span>
-                        </div>
-                        <span class="faq-icon">+</span>
-                    </div>
-                    <div class="faq-answer">
-                        Visit the <strong>School Fees</strong> page to see your outstanding balance. Click the <strong>Pay</strong> button next to any unpaid fee.
-                        You will be redirected to Paystack for secure payment processing.
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question" onclick="toggleFaq(this)">
-                        <div class="faq-question-text">
-                            <span class="faq-number">Q9</span>
-                            <span>Who do I contact for technical support?</span>
-                        </div>
-                        <span class="faq-icon">+</span>
-                    </div>
-                    <div class="faq-answer">
-                        For technical support, contact <strong>Jaidatech Ventures</strong> — the developers of Assibyann-Islamic-School Portal.
-                        Reach out through our website or GitHub repository for assistance.
-                    </div>
-                </div>
-
-            </div>
+            <p style="font-size:12px; color:#7a8aaa; margin-top:24px;">Still stuck? Contact the school office or Jaidatech Ventures.</p>
         </div>
     </div>
-
-    <script>
-        function toggleFaq(element) {
-            const answer = element.nextElementSibling;
-            const icon = element.querySelector('.faq-icon');
-            const isOpen = answer.classList.contains('open');
-
-            // Close all other FAQs
-            document.querySelectorAll('.faq-answer').forEach(a => {
-                if (a !== answer) {
-                    a.classList.remove('open');
-                }
-            });
-            document.querySelectorAll('.faq-icon').forEach(i => {
-                if (i !== icon) {
-                    i.textContent = '+';
-                }
-            });
-
-            // Toggle current FAQ
-            if (isOpen) {
-                answer.classList.remove('open');
-                icon.textContent = '+';
-            } else {
-                answer.classList.add('open');
-                icon.textContent = '−';
-            }
-        }
-    </script>
 </body>
-
 </html>

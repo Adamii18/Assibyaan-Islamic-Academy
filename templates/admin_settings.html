@@ -17,29 +17,112 @@
             </div>
 
             {% if success %}<div class="alert alert-success">{{ success }}</div>{% endif %}
+            {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
 
+            <!-- CURRENT TERM -->
             <div class="admin-form-card">
-                <h3>📅 Current Term & Session</h3>
+                <h3>📅 Current Term &amp; Session</h3>
                 <p style="font-size:12px; color:#7a8aaa; margin-bottom:16px;">
-                    New students registering will only be charged fees for this current term/session — not past or future terms.
+                    Now: <strong>{{ info.current_term }} Term, {{ info.current_session }}</strong>.
+                    New registrations and new results use this term.
                 </p>
                 <form method="POST">
+                    <input type="hidden" name="action" value="set_current">
                     <div class="form-row">
                         <div class="form-group">
                             <label>Current Term</label>
-                            <select name="current_term" required>
+                            <select name="term" required>
                                 <option value="1st" {% if info.current_term == '1st' %}selected{% endif %}>1st Term</option>
-                                <option value="2nd" {% if info.current_term == '2nd' %}selected{% endif %}>2nd Term</option>
-                                <option value="3rd" {% if info.current_term == '3rd' %}selected{% endif %}>3rd Term</option>
+                                <option value="2nd" {% if info.current_term is equalto '2nd' %}selected{% endif %}>2nd Term</option>
+                                <option value="3rd" {% if info.current_term is equalto '3rd' %}selected{% endif %}>3rd Term</option>
                             </select>
                         </div>
                         <div class="form-group">
                             <label>Current Session</label>
-                            <input type="text" name="current_session" value="{{ info.current_session }}" placeholder="e.g 2025/2026" required>
+                            <input type="text" name="session" value="{{ info.current_session }}" placeholder="e.g 2026/2027" required>
                         </div>
                     </div>
                     <button type="submit" class="btn-primary">💾 Save Current Term</button>
                 </form>
+            </div>
+
+            <!-- RELEASE RESULTS -->
+            <div class="admin-form-card">
+                <h3>📢 Release Results to Students</h3>
+                <p style="font-size:12px; color:#7a8aaa; margin-bottom:16px;">
+                    Students see a term's results only after you release it. Old terms stay visible.
+                    <strong>Releasing the 3rd Term also runs the promotion</strong> for that session.
+                </p>
+                <form method="POST">
+                    <input type="hidden" name="action" value="release">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Term</label>
+                            <select name="term" required>
+                                <option value="1st">1st Term</option>
+                                <option value="2nd">2nd Term</option>
+                                <option value="3rd">3rd Term</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Session</label>
+                            <input type="text" name="session" placeholder="e.g 2025/2026" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary">📢 Release Results</button>
+                </form>
+            </div>
+
+            <div class="table-card">
+                <h3 style="margin-bottom:16px;">Result Release Status</h3>
+                <table class="results-table">
+                    <thead><tr><th>Session</th><th>Term</th><th>Status</th><th>Released on</th><th>Action</th></tr></thead>
+                    <tbody>
+                        {% for r in releases %}
+                        <tr>
+                            <td>{{ r.session }}</td>
+                            <td>{{ r.term }} Term</td>
+                            <td>
+                                {% if r.released %}<span class="status-badge status-paid">RELEASED</span>
+                                {% else %}<span class="status-badge status-unpaid">HIDDEN</span>{% endif %}
+                            </td>
+                            <td>{{ r.released_at or '-' }}</td>
+                            <td>
+                                {% if r.released %}
+                                <form method="POST" style="display:inline;">
+                                    <input type="hidden" name="action" value="hold">
+                                    <input type="hidden" name="term" value="{{ r.term }}">
+                                    <input type="hidden" name="session" value="{{ r.session }}">
+                                    <button type="submit" class="btn-view">Hide again</button>
+                                </form>
+                                {% else %}
+                                <form method="POST" style="display:inline;">
+                                    <input type="hidden" name="action" value="release">
+                                    <input type="hidden" name="term" value="{{ r.term }}">
+                                    <input type="hidden" name="session" value="{{ r.session }}">
+                                    <button type="submit" class="btn-primary">Release</button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5" class="no-data">No term has been set up yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- PROMOTION -->
+            <div class="table-card">
+                <h3 style="margin-bottom:16px;">🎓 Promotion</h3>
+                {% for p in runs %}
+                <p style="margin-bottom:8px;">
+                    Session {{ p.session }}: promotion ran on {{ p.ran_at }}.
+                    <a href="/admin/promotion?session={{ p.session }}" class="btn-view">Review promotion</a>
+                </p>
+                {% else %}
+                <p class="no-data">No promotion has run yet. It runs automatically when the 3rd Term of a session is released.</p>
+                {% endfor %}
             </div>
         </div>
     </div>

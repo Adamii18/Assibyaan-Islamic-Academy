@@ -1,96 +1,39 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Assibyan Islamic Academy - FAQs</title>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap"
-        rel="stylesheet">
+    <title>Assibyaan Islamic Academy - Teacher FAQs</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .faq-item { background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px; box-shadow:0 2px 12px #0d1b3e11; }
+        .faq-item summary { cursor:pointer; font-weight:600; color:#0d1b3e; font-size:15px; }
+        .faq-item p { margin-top:10px; color:#4a5a7a; font-size:14px; line-height:1.6; }
+    </style>
 </head>
-
 <body class="teacher">
     <div class="dashboard-container">
         {% include 'teacher_sidebar.html' %}
         <div class="main-content">
             <div class="topbar">
-                <h1>💬 FAQs</h1>
+                <h1>❓ FAQs</h1>
                 <div class="user-badge">TEACHER</div>
             </div>
-            <div class="faqs-hero">
-                <h2>Frequently Asked Questions</h2>
-                <p>Find answers to the most common questions about MySchoolPortal.</p>
-            </div>
-            <div class="faqs-list">
-                <div class="faq-item">
-                    <div class="faq-question" onclick="toggleFaq(this)">
-                        <span>How do I add scores for my students?</span>
-                        <span class="faq-icon">+</span>
-                    </div>
-                    <div class="faq-answer">
-                        Click on <strong>Add Scores</strong> in the sidebar. Select the student, subject, and enter the
-                        CA, Test, and Exam scores. The system will automatically calculate the total and grade.
-                    </div>
-                </div>
-                <div class="faq-item">
-                    <div class="faq-question" onclick="toggleFaq(this)">
-                        <span>How do I add comments on a student's result?</span>
-                        <span class="faq-icon">+</span>
-                    </div>
-                    <div class="faq-answer">
-                        Go to <strong>Results</strong> in the sidebar, find the student's result and click the
-                        <strong>Comment</strong> button to add your teacher comment.
-                    </div>
-                </div>
-                <div class="faq-item">
-                    <div class="faq-question" onclick="toggleFaq(this)">
-                        <span>How do I update my profile and contact details?</span>
-                        <span class="faq-icon">+</span>
-                    </div>
-                    <div class="faq-answer">
-                        Click on <strong>My Profile</strong> in the sidebar. You can update your phone number, subjects
-                        you teach, and your qualification. Parents and students will be able to see your contact
-                        details.
-                    </div>
-                </div>
-                <div class="faq-item">
-                    <div class="faq-question" onclick="toggleFaq(this)">
-                        <span>Can I view all students results?</span>
-                        <span class="faq-icon">+</span>
-                    </div>
-                    <div class="faq-answer">
-                        Yes! Click on <strong>Results</strong> in the sidebar. You can filter by student, term, and
-                        session to view any student's results.
-                    </div>
-                </div>
-                <div class="faq-item">
-                    <div class="faq-question" onclick="toggleFaq(this)">
-                        <span>Who do I contact for technical support?</span>
-                        <span class="faq-icon">+</span>
-                    </div>
-                    <div class="faq-answer">
-                        For technical support contact <strong>Jaidatech Ventures</strong> — the developers of
-                        Assibyan_Islamic_Academy website. You can reach us on Fiverr or GitHub.
-                    </div>
-                </div>
-            </div>
+            <p style="color:#4a5a7a; margin-bottom:20px;">Answers to common questions for teachers.</p>
+            <details class="faq-item"><summary>How do I log in?</summary><p>Use your <strong>email</strong> and password given by the school administration. If you forget your password, use <strong>Forgot Password</strong>.</p></details>
+            <details class="faq-item"><summary>Which students can I see?</summary><p>You see only students in the <strong>sections</strong> the administrator assigned to you. Your sections are set by the school administration, not by you.</p></details>
+            <details class="faq-item"><summary>How do I add scores?</summary><p>Open <strong>Add Scores</strong>, choose the student, subject, term and session, then enter CA1 (max 20), CA2 (max 20) and Exam (max 60). The total and grade are calculated automatically.</p></details>
+            <details class="faq-item"><summary>A student is in two sections I teach. What do I do?</summary><p>Choose the section in the <strong>Section</strong> box on the score form. If you leave it empty, the system will ask you to choose, so the score is saved to the right section.</p></details>
+            <details class="faq-item"><summary>Why can I not see the scores of another teacher?</summary><p>Each teacher works only with the subjects and sections assigned to them. Ask the administrator if you need access to another section.</p></details>
+            <details class="faq-item"><summary>How do I record behaviour?</summary><p>Open <strong>Behaviors</strong>, choose the student, term and session, then rate each behaviour and add comments. Save the record for each student.</p></details>
+            <details class="faq-item"><summary>Can I correct a score after saving?</summary><p>Ask the school administrator. Yes. On the Add Scores page, press <strong>Edit</strong> next to the score. You can correct the scores of the sections you teach. For a score in a section you do not teach, contact the school administration.</p></details>
+            <details class="faq-item"><summary>Why do I not see the Results release?</summary><p>The school administration releases the results of each term. Your scores are saved immediately, but students see them only after the school releases the term.</p></details>
+            <details class="faq-item"><summary>Where do I see the list of my students?</summary><p>Open <strong>My Students</strong>. You can filter by class and section. You can see photos, names, admission numbers, classes, sections and emails.</p></details>
+            <details class="faq-item"><summary>How do I update my profile?</summary><p>Open <strong>My Profile</strong> to update your phone number, subjects and qualification. The school administration assigns your classes and sections.</p></details>
+
+            <p style="font-size:12px; color:#7a8aaa; margin-top:24px;">Still stuck? Contact the school office or Jaidatech Ventures.</p>
         </div>
     </div>
-    <script>
-        function toggleFaq(element) {
-            const answer = element.nextElementSibling;
-            const icon = element.querySelector('.faq-icon');
-            const isOpen = answer.classList.contains('open');
-            document.querySelectorAll('.faq-answer').forEach(a => a.classList.remove('open'));
-            document.querySelectorAll('.faq-icon').forEach(i => i.textContent = '+');
-            if (!isOpen) {
-                answer.classList.add('open');
-                icon.textContent = '−';
-            }
-        }
-    </script>
 </body>
-
 </html>

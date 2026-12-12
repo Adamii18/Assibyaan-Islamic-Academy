@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assibyaan Islamic Academy - Admin FAQs</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .faq-item { background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px; box-shadow:0 2px 12px #0d1b3e11; }
+        .faq-item summary { cursor:pointer; font-weight:600; color:#0d1b3e; font-size:15px; }
+        .faq-item p { margin-top:10px; color:#4a5a7a; font-size:14px; line-height:1.6; }
+    </style>
+</head>
+<body class="admin">
+    <div class="dashboard-container">
+        {% include 'admin_sidebar.html' %}
+        <div class="main-content">
+            <div class="topbar">
+                <h1>❓ FAQs</h1>
+                <div class="user-badge">ADMIN</div>
+            </div>
+            <p style="color:#4a5a7a; margin-bottom:20px;">Answers to common questions for the school administration.</p>
+            <details class="faq-item"><summary>How do I add a student?</summary><p>Open <strong>All Members</strong>, choose <strong>Students</strong>, then <strong>Student Admission</strong>. Fill in the details, tick each section the student attends and choose the class for that section. The admission number is generated automatically. Share it with the guardian; it is their login.</p></details>
+            <details class="faq-item"><summary>How do I add a teacher or staff member?</summary><p>Open <strong>All Members</strong>, choose <strong>Staff</strong>, then add the person. For a teacher, tick the <strong>sections</strong> they teach and the subjects they teach. A teacher must have at least one section.</p></details>
+            <details class="faq-item"><summary>How do I change a student's section or class?</summary><p>Open the student's <strong>View</strong> page, tick or untick the sections, choose the class for each section and press <strong>Save Changes</strong>. Unpaid fees for a section the student leaves are removed. Paid fees are never deleted.</p></details>
+            <details class="faq-item"><summary>How do I add fees?</summary><p>Set the amounts in <strong>Fee Schedule</strong> for each class, section, fee type, term and session. Then use <strong>Backfill</strong> to create the fees for every student. You can also add a single fee in <strong>Fees</strong>; choose the student, section, fee type, term and session.</p></details>
+            <details class="faq-item"><summary>How do I release results to students?</summary><p>Open <strong>Settings</strong>, choose the term and session under <strong>Release Results</strong>, then press <strong>Release</strong>. Students can see that term from then on. Use <strong>Hide again</strong> to take it back.</p></details>
+            <details class="faq-item"><summary>What happens when I release the 3rd Term?</summary><p>The system runs the <strong>promotion</strong> for that session automatically. Students who pass move up one class; Basic 5 students who pass leave the school; students who do not pass stay in their class. The next session is added to the session list for students and parents.</p></details>
+            <details class="faq-item"><summary>How do I check or correct a promotion?</summary><p>Open <strong>Settings</strong>, then <strong>Review promotion</strong>. Use <strong>Revert</strong> to put a student back in the previous class, or <strong>Promote anyway</strong> to move a held student up. Each action is recorded.</p></details>
+            <details class="faq-item"><summary>How do I set the current term?</summary><p>Open <strong>Settings</strong> and choose the current term and session. New registrations and new results use this term. Change it when a new term starts.</p></details>
+            <details class="faq-item"><summary>How do I see a student's fees for one section?</summary><p>Open <strong>Fees</strong>, choose the section, fee type, term and session in the filters, then press <strong>Filter</strong>. The table shows only the records you chose.</p></details>
+            <details class="faq-item"><summary>How do I see and correct results?</summary><p>Open <strong>Results</strong>, choose the student, class, section, term or session, then press <strong>Filter</strong>. Press <strong>Edit</strong> on a row to correct the CA1, CA2 or Exam score. The total and grade are recalculated when you save.</p></details>
+            <details class="faq-item"><summary>How do I reset a password?</summary><p>Use <strong>Forgot Password</strong> on the login page. The reset link is sent to the email on the account and expires in 30 minutes.</p></details>
+            <details class="faq-item"><summary>Who can see the school's money?</summary><p>Fees are paid directly into the school's Paystack account. The school owns that account, and the developer receives only the agreed service charge through the split.</p></details>
+
+            <p style="font-size:12px; color:#7a8aaa; margin-top:24px;">Still stuck? Contact the school office or Jaidatech Ventures.</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,16 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MySchoolPortal - Add Scores</title>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap"
-        rel="stylesheet">
+    <title>Assibyaan Islamic Academy - Add Scores</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-
 <body class="teacher">
     <div class="dashboard-container">
         {% include 'teacher_sidebar.html' %}
@@ -22,48 +18,43 @@
 
             <div class="admin-form-card">
                 <h3>➕ Enter Student Scores</h3>
-                {% if success %}
-                <div class="alert alert-success">{{ success }}</div>
-                {% endif %}
-                {% if error %}
-                <div class="alert alert-error">{{ error }}</div>
-                {% endif %}
-                <form method="POST" action="{{ url_for('teacher_scores') }}">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Filter by Class</label>
-                            <select name="class_filter" onchange="this.form.submit()">
-                                <option value="">All Classes</option>
-                                <option value="Play Pen 1" {% if class_filter == 'Play Pen 1' %}selected{% endif %}>Play Pen 1</option>
-                                <option value="Play Pen 2" {% if class_filter == 'Play Pen 2' %}selected{% endif %}>Play Pen 2</option>
-                                <option value="Nursery 1" {% if class_filter == 'Nursery 1' %}selected{% endif %}>Nursery 1</option>
-                                <option value="Nursery 2" {% if class_filter == 'Nursery 2' %}selected{% endif %}>Nursery 2</option>
-                                <option value="Nursery 3" {% if class_filter == 'Nursery 3' %}selected{% endif %}>Nursery 3</option>
-                                <option value="Basic 1" {% if class_filter == 'Basic 1' %}selected{% endif %}>Basic 1</option>
-                                <option value="Basic 2" {% if class_filter == 'Basic 2' %}selected{% endif %}>Basic 2</option>
-                                <option value="Basic 3" {% if class_filter == 'Basic 3' %}selected{% endif %}>Basic 3</option>
-                                <option value="Basic 4" {% if class_filter == 'Basic 4' %}selected{% endif %}>Basic 4</option>
-                                <option value="Basic 5" {% if class_filter == 'Basic 5' %}selected{% endif %}>Basic 5</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Filter by Section</label>
-                            <select name="section_filter" onchange="this.form.submit()">
-                            <option value="">All Sections</option>
-                            {% for s in ['Conventional','Islamiyya','Tahfeez'] %}
-                            <option value="{{ s }}" {% if section_filter == s %}selected{% endif %}>{{ s }}</option>
+                {% if success %}<div class="alert alert-success">{{ success }}</div>{% endif %}
+                {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+
+                <!-- Filters: class and section (changing them reloads the student list) -->
+                <form method="GET" action="{{ url_for('teacher_scores') }}" class="form-row" style="margin-bottom:8px;">
+                    <div class="form-group">
+                        <label>Filter by Class</label>
+                        <select name="class_filter" onchange="this.form.submit()">
+                            <option value="">All Classes</option>
+                            {% for c in jerin_aji %}
+                            <option value="{{ c }}" {% if class_filter is equalto c %}selected{% endif %}>{{ c }}</option>
                             {% endfor %}
-                            </select>
-                        </div>
+                        </select>
                     </div>
-                    
+                    <div class="form-group">
+                        <label>Filter by Section</label>
+                        <select name="section_filter" onchange="this.form.submit()">
+                            <option value="">All Sections</option>
+                            {% for s in jerin_sashe %}
+                            <option value="{{ s }}" {% if section_filter is equalto s %}selected{% endif %}>{{ s }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </form>
+
+                <!-- Score entry -->
+                <form method="POST" action="{{ url_for('teacher_scores') }}">
+                    <input type="hidden" name="class_filter" value="{{ class_filter }}">
+                    <input type="hidden" name="section_filter" value="{{ section_filter }}">
+
                     <div class="form-row">
                         <div class="form-group">
                             <label>Student</label>
                             <select name="student_id" id="student_select" onchange="updateSubjects()" required>
                                 <option value="">Select Student</option>
                                 {% for s in students %}
-                                <option value="{{ s.id }}" data-class="{{ s.class }}">{{ s.full_name }} ({{ s.class }} - {{ s.section }})</option>
+                                <option value="{{ s.id }}" data-class="{{ s['class'] }}">{{ s.full_name }} ({{ s['class'] }} - {{ s.section }})</option>
                                 {% endfor %}
                             </select>
                         </div>
@@ -74,7 +65,17 @@
                             </select>
                         </div>
                     </div>
-                    
+
+                    <div class="form-group">
+                        <label>Section (required if this student is in more than one section you teach)</label>
+                        <select name="section">
+                            <option value="">Choose section if needed</option>
+                            {% for s in jerin_sashe %}
+                            <option value="{{ s }}">{{ s }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
                     <div class="form-row">
                         <div class="form-group">
                             <label>CA1 Score (Max 20)</label>
@@ -101,55 +102,40 @@
                         </div>
                         <div class="form-group">
                             <label>Session</label>
-                            <input type="text" name="session" placeholder="e.g 2024/2025" required>
+                            <input type="text" name="session" placeholder="e.g 2026/2027" required>
                         </div>
                     </div>
+
                     <div class="form-group">
                         <label>Teacher Comment</label>
                         <input type="text" name="teacher_comment" placeholder="Optional comment on student performance">
                     </div>
-                    <button type="submit" class="btn-primary">
-                        💾 Save Scores
-                    </button>
+                    <button type="submit" class="btn-primary">💾 Save Scores</button>
                 </form>
             </div>
 
-            <!-- Recent Scores -->
+            <!-- Recent scores -->
             <div class="table-card">
-                <h3 style="margin-bottom:16px; font-family:'Playfair Display',serif;">
-                    Recently Added Scores
-                </h3>
+                <h3 style="margin-bottom:16px; font-family:'Playfair Display',serif;">Recently Added Scores</h3>
                 <table class="results-table">
                     <thead>
-                        <tr>
-                            <th>Student</th>
-                            <th>Subject</th>
-                            <th>CA1</th>
-                            <th>CA2</th>
-                            <th>Exam</th>
-                            <th>Total</th>
-                            <th>Grade</th>
-                        </tr>
+                        <tr><th>Student</th><th>Section</th><th>Subject</th><th>CA1</th><th>CA2</th><th>Exam</th><th>Total</th><th>Grade</th><th>Action</th></tr>
                     </thead>
                     <tbody>
                         {% for r in recent %}
                         <tr>
                             <td>{{ r.full_name }}</td>
+                            <td>{{ r.section or 'Older record' }}</td>
                             <td>{{ r.subject }}</td>
                             <td>{{ r.ca1_score }}</td>
                             <td>{{ r.ca2_score }}</td>
                             <td>{{ r.exam_score }}</td>
                             <td><strong>{{ r.total_score }}</strong></td>
-                            <td>
-                                <span class="grade-badge grade-{{ r.grade }}">
-                                    {{ r.grade }}
-                                </span>
-                            </td>
+                            <td><span class="grade-badge grade-{{ r.grade }}">{{ r.grade }}</span></td>
+                            <td><a href="{{ url_for('teacher_result_edit', id=r.id) }}" class="btn-view">✏️ Edit</a></td>
                         </tr>
                         {% else %}
-                        <tr>
-                            <td colspan="7" class="no-data">No scores added yet.</td>
-                        </tr>
+                        <tr><td colspan="9" class="no-data">No scores added yet.</td></tr>
                         {% endfor %}
                     </tbody>
                 </table>
@@ -158,32 +144,30 @@
     </div>
 
     <script>
-    const playPenNurserySubjects = ["Numeracy", "Literacy", "Arkam", "Azkar", "Huruf", "Quran", "Arabia"];
-    const basicSubjects = ["Al-Quran", "Al-Hadith", "Theology", "Islamic Studies", "Arabic Language", "Al-Huruf", "Numeracy", "Literacy", "Writing", "Basic Science"];
+        const playPenNurserySubjects = ["Numeracy", "Literacy", "Arkam", "Azkar", "Huruf", "Quran", "Arabia"];
+        const basicSubjects = ["Al-Quran", "Al-Hadith", "Theology", "Islamic Studies", "Arabic Language", "Al-Huruf", "Numeracy", "Literacy", "Writing", "Basic Science"];
 
-    function updateSubjects() {
-        const studentSelect = document.getElementById('student_select');
-        const subjectSelect = document.getElementById('subject_select');
-        const selectedOption = studentSelect.options[studentSelect.selectedIndex];
-        const studentClass = selectedOption.getAttribute('data-class') || '';
+        function updateSubjects() {
+            const studentSelect = document.getElementById('student_select');
+            const subjectSelect = document.getElementById('subject_select');
+            const selectedOption = studentSelect.options[studentSelect.selectedIndex];
+            const studentClass = selectedOption.getAttribute('data-class') || '';
 
-        let subjects = [];
-        if (studentClass.includes('Play Pen') || studentClass.includes('Nursery')) {
-            subjects = playPenNurserySubjects;
-        } else if (studentClass.includes('Basic')) {
-            subjects = basicSubjects;
+            let subjects = [];
+            if (studentClass.includes('Play Pen') || studentClass.includes('Nursery')) {
+                subjects = playPenNurserySubjects;
+            } else if (studentClass.includes('Basic')) {
+                subjects = basicSubjects;
+            }
+
+            subjectSelect.innerHTML = '<option value="">Select Subject</option>';
+            subjects.forEach(function (sub) {
+                const opt = document.createElement('option');
+                opt.value = sub;
+                opt.textContent = sub;
+                subjectSelect.appendChild(opt);
+            });
         }
-
-        subjectSelect.innerHTML = '<option value="">Select Subject</option>';
-        subjects.forEach(sub => {
-            const opt = document.createElement('option');
-            const optValue = sub;
-            opt.value = optValue;
-            opt.textContent = sub;
-            subjectSelect.appendChild(opt);
-        });
-    }
     </script>
 </body>
-
 </html>

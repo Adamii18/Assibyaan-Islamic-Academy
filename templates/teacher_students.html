@@ -3,8 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Assibyan Islamic Academy - My Students</title>
-
+    <title>Assibyaan Islamic Academy - My Students</title>
     <link
       href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap"
       rel="stylesheet"
@@ -14,7 +13,6 @@
       href="{{ url_for('static', filename='css/style.css') }}"
     />
   </head>
-
   <body class="teacher">
     <div class="dashboard-container">
       {% include 'teacher_sidebar.html' %}
@@ -25,62 +23,64 @@
           <div class="user-badge">TEACHER</div>
         </div>
 
-        <!-- Class Filter -->
-        <div class="filter-bar" style="margin-bottom: 24px">
-          <form method="GET" action="{{ url_for('teacher_students') }}">
-            <select name="class_filter">
-              <option value="" {% if not class_filter %}selected{% endif %}>
-                All Classes
-              </option>
+        <!-- FILTERS: class and section -->
+        <form
+          method="GET"
+          action="{{ url_for('teacher_students') }}"
+          class="filter-bar"
+          style="margin-bottom: 24px; flex-wrap: wrap; gap: 12px"
+        >
+          <select name="class_filter">
+            <option value="">All Classes</option>
+            {% for c in jerin_aji %}
+            <option
+              value="{{ c }}"
+              {%
+              if
+              class_filter
+              is
+              equalto
+              c
+              %}selected{%
+              endif
+              %}
+            >
+              {{ c }}
+            </option>
+            {% endfor %}
+          </select>
 
-              {% for class_name in [
-                'Play Pen 1',
-                'Play Pen 2',
-                'Nursery 1',
-                'Nursery 2',
-                'Nursery 3',
-                'Basic 1',
-                'Basic 2',
-                'Basic 3',
-                'Basic 4',
-                'Basic 5'
-              ] %}
-                <option
-                  value="{{ class_name }}"
-                  {% if class_filter == class_name %}selected{% endif %}
-                >
-                  {{ class_name }}
-                </option>
-              {% endfor %}
-            </select>
+          <select name="section_filter">
+            <option value="">All Sections</option>
+            {% for s in jerin_sashe %}
+            <option
+              value="{{ s }}"
+              {%
+              if
+              section_filter
+              is
+              equalto
+              s
+              %}selected{%
+              endif
+              %}
+            >
+              {{ s }}
+            </option>
+            {% endfor %}
+          </select>
 
-            <button type="submit" class="btn-filter">Filter</button>
-          </form>
+          <button type="submit" class="btn-filter">🔍 Filter</button>
+          <a href="{{ url_for('teacher_students') }}" class="btn-view">Clear</a>
+        </form>
 
-          {% if class_filter %}
-            <span style="margin-left: 16px; color: #7a8aaa; font-size: 13px">
-              Showing:
-              <strong>{{ class_filter }}</strong>
-              — {{ students|length }} student(s)
-            </span>
-          {% endif %}
-        </div>
+        <p style="font-size: 13px; color: #7a8aaa; margin-bottom: 8px">
+          Showing {{ students|length }} student(s)
+        </p>
 
-        <!-- Students Table -->
+        <!-- STUDENTS TABLE (view only: teachers do not manage results here) -->
         <div class="table-card">
-          <h3
-            style="
-              margin-bottom: 16px;
-              font-family: 'Playfair Display', serif;
-            "
-          >
-            {% if class_filter %}
-              {{ class_filter }} Students
-            {% else %}
-              All Students
-            {% endif %}
-          </h3>
-
+          <h3 style="margin-bottom: 16px">My Students</h3>
           <table class="results-table">
             <thead>
               <tr>
@@ -88,60 +88,41 @@
                 <th>Student Name</th>
                 <th>Student ID</th>
                 <th>Class</th>
+                <th>Section</th>
                 <th>Email</th>
-                <th>Action</th>
               </tr>
             </thead>
-
             <tbody>
               {% for student in students %}
-                <tr>
-                  <td>
-                    <img
-                      src="{{ student.passport|mahadin_hoto }}"
-                      alt="{{ student.full_name }}"
-                      onerror="this.src='https://ui-avatars.com/api/?name={{ student.full_name|urlencode }}&background=2d6a4f&color=fff'"
-                      style="
-                        width: 40px;
-                        height: 40px;
-                        border-radius: 50%;
-                        object-fit: cover;
-                      "
-                    />
-                  </td>
-
-                  <td><strong>{{ student.full_name }}</strong></td>
-
-                  <td>
-                    {{ student.admission_number or 'Not assigned' }}
-                  </td>
-
-                  <td>
-                    <span class="role-badge role-student">
-                      {{ student.class }}
-                    </span>
-                  </td>
-
-                  <td>{{ student.email }}</td>
-
-                  <td>
-                    <a
-                      href="{{ url_for('teacher_results', student_id=student.id) }}"
-                      class="btn-view"
-                    >
-                      📊 View Results
-                    </a>
-                  </td>
-                </tr>
+              <tr>
+                <td>
+                  <img
+                    src="{{ student.passport|mahadin_hoto }}"
+                    alt="{{ student.full_name }}"
+                    style="
+                      width: 40px;
+                      height: 40px;
+                      border-radius: 50%;
+                      object-fit: cover;
+                    "
+                  />
+                </td>
+                <td><strong>{{ student.full_name }}</strong></td>
+                <td>{{ student.admission_number or 'Not assigned' }}</td>
+                <td>
+                  <span class="role-badge role-student"
+                    >{{ student['class'] }}</span
+                  >
+                </td>
+                <td>{{ student.section }}</td>
+                <td>{{ student.email or '-' }}</td>
+              </tr>
               {% else %}
-                <tr>
-                  <td colspan="6" class="no-data">
-                    No students found
-                    {% if class_filter %}
-                      in {{ class_filter }}
-                    {% endif %}.
-                  </td>
-                </tr>
+              <tr>
+                <td colspan="6" class="no-data">
+                  No students match this filter.
+                </td>
+              </tr>
               {% endfor %}
             </tbody>
           </table>

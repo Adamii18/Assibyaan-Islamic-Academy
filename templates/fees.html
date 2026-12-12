@@ -1,69 +1,88 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title> Assibyaan Islamic Academy - School Fees</title>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap"
-        rel="stylesheet">
+    <title>Assibyaan Islamic Academy - School Fees</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-
 <body>
     <div class="dashboard-container">
-
-        <!-- Sidebar -->
         <div class="sidebar">
             <div class="logo">
-                <div class="logo-icon">
-                    <div class="hex">🎓</div>
-                </div>
+                <div class="logo-icon"><div class="hex">🎓</div></div>
                 <div class="logo-text">
                     <span class="brand-my">Assibyaan</span>
                     <span class="brand-school">Islamic</span>
                     <span class="brand-portal">Academy</span>
                 </div>
             </div>
-
-            <!-- Side Bar -->
             {% include 'sidebar.html' %}
         </div>
 
-        <!-- Main Content -->
         <div class="main-content">
             <div class="topbar">
                 <h1>💰 School Fees</h1>
                 <div class="user-badge">{{ role|upper }}</div>
             </div>
 
-            <!-- Fees Overview -->
+            <!-- 1. SECTION (with its class) -->
+            <p style="font-size:12px; color:#7a8aaa; margin-bottom:6px;">1. Choose the section</p>
+            <div class="filter-bar" style="margin-bottom:16px; flex-wrap:wrap; gap:8px;">
+                {% for s in sections %}
+                <a href="{{ url_for('fees', section=s.section, term=term, session=session_f, nau=nau) }}"
+                   class="{{ 'btn-primary' if section is equalto s.section else 'btn-view' }}">{{ s.section }} ({{ s['class'] }})</a>
+                {% endfor %}
+            </div>
+
+            <!-- 2. FEE TYPE -->
+            <p style="font-size:12px; color:#7a8aaa; margin-bottom:6px;">2. Choose the fee type</p>
+            <div class="filter-bar" style="margin-bottom:16px; flex-wrap:wrap; gap:8px;">
+                <a href="{{ url_for('fees', section=section, term=term, session=session_f, nau='') }}"
+                   class="{{ 'btn-primary' if nau is equalto '' else 'btn-view' }}">All fees</a>
+                <a href="{{ url_for('fees', section=section, term=term, session=session_f, nau='school') }}"
+                   class="{{ 'btn-primary' if nau is equalto 'school' else 'btn-view' }}">🏫 School Fee</a>
+                <a href="{{ url_for('fees', section=section, term=term, session=session_f, nau='exam') }}"
+                   class="{{ 'btn-primary' if nau is equalto 'exam' else 'btn-view' }}">📝 Exam Fee</a>
+            </div>
+
+            <!-- 3. TERM and SESSION -->
+            <p style="font-size:12px; color:#7a8aaa; margin-bottom:6px;">3. Choose the term and session</p>
+            <form method="GET" action="{{ url_for('fees') }}" class="filter-bar" style="margin-bottom:16px; flex-wrap:wrap; gap:8px;">
+                <input type="hidden" name="section" value="{{ section }}">
+                <input type="hidden" name="nau" value="{{ nau }}">
+                <select name="term">
+                    <option value="" {% if term is equalto '' %}selected{% endif %}>All terms</option>
+                    <option value="1st" {% if term is equalto '1st' %}selected{% endif %}>1st Term</option>
+                    <option value="2nd" {% if term is equalto '2nd' %}selected{% endif %}>2nd Term</option>
+                    <option value="3rd" {% if term is equalto '3rd' %}selected{% endif %}>3rd Term</option>
+                </select>
+                <select name="session">
+                    <option value="" {% if session_f is equalto '' %}selected{% endif %}>All sessions</option>
+                    {% for z in zangunan %}
+                    <option value="{{ z }}" {% if session_f is equalto z %}selected{% endif %}>{{ z }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn-filter">🔍 Show</button>
+            </form>
+
             <div class="fees-overview">
-                <div class="fee-overview-card total">
-                    <span>Total Fees</span>
-                    <strong>₦{{ total_amount|int }}</strong>
-                </div>
-                <div class="fee-overview-card paid">
-                    <span>Amount Paid</span>
-                    <strong>₦{{ total_paid|int }}</strong>
-                </div>
-                <div class="fee-overview-card balance">
-                    <span>Balance</span>
-                    <strong>₦{{ total_balance|int }}</strong>
-                </div>
+                <div class="fee-overview-card total"><span>Total Fees ({{ section or '-' }})</span><strong>₦{{ total_amount|int }}</strong></div>
+                <div class="fee-overview-card paid"><span>Amount Paid</span><strong>₦{{ total_paid|int }}</strong></div>
+                <div class="fee-overview-card balance"><span>Balance</span><strong>₦{{ total_balance|int }}</strong></div>
             </div>
 
-            <!-- School Fees Section -->
-            <h3 style="margin:20px 0 10px; color:#0d1b3e;">💰 School Fees</h3>
             <div class="table-card">
+                <h3 style="margin-bottom:16px;">{{ section or 'Fees' }}: School and Exam Fees</h3>
                 <table class="results-table">
                     <thead>
-                        <tr><th>Term</th><th>Session</th><th>Amount</th><th>Paid</th><th>Balance</th><th>Status</th><th>Action</th></tr>
+                        <tr><th>Type</th><th>Term</th><th>Session</th><th>Amount</th><th>Paid</th><th>Balance</th><th>Status</th><th>Action</th></tr>
                     </thead>
                     <tbody>
-                        {% for fee in fees if fee.fee_type == 'school' %}
+                        {% for fee in fees %}
                         <tr>
+                            <td>{{ fee.fee_type|capitalize }}</td>
                             <td>{{ fee.term }} Term</td>
                             <td>{{ fee.session }}</td>
                             <td>₦{{ fee.amount|int }}</td>
@@ -77,43 +96,13 @@
                             </td>
                         </tr>
                         {% else %}
-                        <tr><td colspan="7" class="no-data">No school fee records yet.</td></tr>
+                        <tr><td colspan="8" class="no-data">No fee records for this choice.</td></tr>
                         {% endfor %}
                     </tbody>
                 </table>
+                <p style="font-size:11px; color:#7a8aaa; margin-top:10px;">Fees recorded before sections were introduced are shown in every section.</p>
             </div>
-
-            <!-- Exam Fees Section -->
-            <h3 style="margin:20px 0 10px; color:#0d1b3e;">📝 Exam Fees</h3>
-            <div class="table-card">
-                <table class="results-table">
-                    <thead>
-                        <tr><th>Term</th><th>Session</th><th>Amount</th><th>Paid</th><th>Balance</th><th>Status</th><th>Action</th></tr>
-                    </thead>
-                    <tbody>
-                        {% for fee in fees if fee.fee_type == 'exam' %}
-                        <tr>
-                            <td>{{ fee.term }} Term</td>
-                            <td>{{ fee.session }}</td>
-                            <td>₦{{ fee.amount|int }}</td>
-                            <td>₦{{ fee.amount_paid|int }}</td>
-                            <td>₦{{ (fee.amount - fee.amount_paid)|int }}</td>
-                            <td><span class="status-badge status-{{ fee.status }}">{{ fee.status|upper }}</span></td>
-                            <td>
-                                {% if fee.status != 'paid' %}
-                                <a href="/pay/{{ fee.id }}" class="btn-pay-small">💳 Pay Now</a>
-                                {% else %}✅{% endif %}
-                            </td>
-                        </tr>
-                        {% else %}
-                        <tr><td colspan="7" class="no-data">No exam fee records yet.</td></tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-
         </div>
     </div>
 </body>
-
 </html>

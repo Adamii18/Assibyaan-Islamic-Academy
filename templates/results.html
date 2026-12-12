@@ -1,126 +1,97 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Assibyan Islamic Academy - Results</title>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap"
-        rel="stylesheet">
+    <title>Assibyaan Islamic Academy - Results</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-
 <body>
     <div class="dashboard-container">
-
-        <!-- Sidebar -->
         <div class="sidebar">
             <div class="logo">
-                <div class="logo-icon">
-                    <div class="hex">🎓</div>
-                </div>
+                <div class="logo-icon"><div class="hex">🎓</div></div>
                 <div class="logo-text">
-                    <span class="brand-my">My</span>
-                    <span class="brand-school">School</span>
-                    <span class="brand-portal">Portal</span>
+                    <span class="brand-my">Assibyaan</span>
+                    <span class="brand-school">Islamic</span>
+                    <span class="brand-portal">Academy</span>
                 </div>
             </div>
-
-            <!-- Side Bar -->
             {% include 'sidebar.html' %}
         </div>
 
-        <!-- Main Content -->
         <div class="main-content">
             <div class="topbar">
                 <h1>📊 My Results</h1>
                 <div class="user-badge">{{ role|upper }}</div>
             </div>
 
-            <!-- Filter Bar -->
-            <div class="filter-bar">
-                <form method="GET" action="/results">
+            {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+            {% if not released %}
+            <p class="no-data">Results for this term are not released yet. Previous terms are always available.</p>
+            {% endif %}
+
+            <!-- 1. SECTION (with its class) -->
+            <p style="font-size:12px; color:#7a8aaa; margin-bottom:6px;">1. Choose the section</p>
+            <div class="filter-bar" style="margin-bottom:16px; flex-wrap:wrap; gap:8px;">
+                {% for s in sections %}
+                <a href="{{ url_for('results', section=s.section, term=term, session=session) }}"
+                   class="{{ 'btn-primary' if section is equalto s.section else 'btn-view' }}">{{ s.section }} ({{ s['class'] }})</a>
+                {% endfor %}
+            </div>
+
+            <!-- 2. TERM and SESSION -->
+            <p style="font-size:12px; color:#7a8aaa; margin-bottom:6px;">2. Choose the term and session</p>
+            <div class="filter-bar" style="flex-wrap:wrap; gap:12px;">
+                <form method="GET" action="{{ url_for('results') }}" style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <input type="hidden" name="section" value="{{ section }}">
                     <select name="term">
-                        <option value="1st" {% if term=='1st' %}selected{% endif %}>1st Term</option>
-                        <option value="2nd" {% if term=='2nd' %}selected{% endif %}>2nd Term</option>
-                        <option value="3rd" {% if term=='3rd' %}selected{% endif %}>3rd Term</option>
+                        <option value="1st" {% if term is equalto '1st' %}selected{% endif %}>1st Term</option>
+                        <option value="2nd" {% if term is equalto '2nd' %}selected{% endif %}>2nd Term</option>
+                        <option value="3rd" {% if term is equalto '3rd' %}selected{% endif %}>3rd Term</option>
                     </select>
                     <select name="session">
-                        <option value="2024/2025" {% if session=='2024/2025' %}selected{% endif %}>2024/2025</option>
-                        <option value="2025/2026" {% if session=='2025/2026' %}selected{% endif %}>2025/2026</option>
-                        <option value="2026/2027" {% if session=='2025/2026' %}selected{% endif %}>2026/2027</option>
-                        <option value="2027/2028" {% if session=='2025/2026' %}selected{% endif %}>2027/2028</option>
-                        <option value="2028/2029" {% if session=='2025/2026' %}selected{% endif %}>2028/2029</option>
-                        <option value="2029/2030" {% if session=='2025/2026' %}selected{% endif %}>2029/2030</option>
+                        {% for y in sessions_all %}
+                        <option value="{{ y }}" {% if session is equalto y %}selected{% endif %}>{{ y }}</option>
+                        {% endfor %}
                     </select>
-                    <button type="submit" class="btn-filter">Filter</button>
+                    <button type="submit" class="btn-filter">🔍 Show</button>
                 </form>
-                <a href="/report_card?term={{ term }}&session={{ session }}" class="btn-print">🖨️ Print Report Card</a>      </div>
+                <a href="{{ url_for('report_card', section=section, term=term, session=session) }}" class="btn-print">🖨️ Print {{ section }} Report Card</a>
+            </div>
 
-            <!-- Results Table -->
-            <div class="table-card">
+            <div class="table-card" style="margin-top:16px;">
                 <table class="results-table">
                     <thead>
-                        <tr>
-                            <th>Subject</th>
-                            <th>CA Score</th>
-                            <th>Test Score</th>
-                            <th>Exam Score</th>
-                            <th>Total</th>
-                            <th>Grade</th>
-                        </tr>
+                        <tr><th>Subject</th><th>CA1</th><th>CA2</th><th>Exam</th><th>Total</th><th>Grade</th></tr>
                     </thead>
                     <tbody>
                         {% for result in results %}
                         <tr>
                             <td>{{ result.subject }}</td>
-                            <td>{{ result.ca_score }}</td>
-                            <td>{{ result.test_score }}</td>
+                            <td>{{ result.ca1_score }}</td>
+                            <td>{{ result.ca2_score }}</td>
                             <td>{{ result.exam_score }}</td>
                             <td><strong>{{ result.total_score }}</strong></td>
-                            <td>
-                                <span class="grade-badge grade-{{ result.grade }}">
-                                    {{ result.grade }}
-                                </span>
-                            </td>
+                            <td><span class="grade-badge grade-{{ result.grade }}">{{ result.grade }}</span></td>
                         </tr>
                         {% else %}
-                        <tr>
-                            <td colspan="6" class="no-data">No results found for this term.</td>
-                        </tr>
+                        <tr><td colspan="6" class="no-data">No results for this choice.</td></tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
 
-            <!-- Summary -->
             {% if results %}
             <div class="summary-card">
-                <div class="summary-item">
-                    <span>Term</span>
-                    <strong>{{ term }} Term</strong>
-                </div>
-                <div class="summary-item">
-                    <span>Session</span>
-                    <strong>{{ session }}</strong>
-                </div>
-                <div class="summary-item">
-                    <span>Subjects</span>
-                    <strong>{{ results|length }}</strong>
-                </div>
-                <div class="summary-item">
-                    <span>Average</span>
-                    <strong>{{ average }}%</strong>
-                </div>
-                <div class="summary-item">
-                    <span>Position</span>
-                    <strong>{{ position }}</strong>
-                </div>      </div>
+                <div class="summary-item"><span>Section</span><strong>{{ section }} ({{ class_name }})</strong></div>
+                <div class="summary-item"><span>Subjects</span><strong>{{ results|length }}</strong></div>
+                <div class="summary-item"><span>Average</span><strong>{{ average }}%</strong></div>
+                <div class="summary-item"><span>Position</span><strong>{{ position }}</strong></div>
+            </div>
             {% endif %}
-
         </div>
     </div>
 </body>
-
 </html>

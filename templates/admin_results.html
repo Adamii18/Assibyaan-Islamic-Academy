@@ -1,16 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Assibyan Islamic Academy - Manage Results</title>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap"
-        rel="stylesheet">
+    <title>Assibyaan Islamic Academy - Manage Results</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-
 <body class="admin">
     <div class="dashboard-container">
         {% include 'admin_sidebar.html' %}
@@ -20,48 +16,79 @@
                 <div class="user-badge">ADMIN</div>
             </div>
 
+            <!-- FILTERS -->
+            <form method="GET" action="{{ url_for('admin_results') }}" class="filter-bar" style="margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+                <select name="dalibi" style="min-width:200px;">
+                    <option value="">All students</option>
+                    {% for s in students %}
+                    <option value="{{ s.id }}" {% if f_dalibi is equalto (s.id|string) %}selected{% endif %}>{{ s.full_name }} ({{ s['class'] }} - {{ s.section }})</option>
+                    {% endfor %}
+                </select>
+                <select name="aji">
+                    <option value="">All classes</option>
+                    {% for c in jerin_aji %}
+                    <option value="{{ c }}" {% if f_aji is equalto c %}selected{% endif %}>{{ c }}</option>
+                    {% endfor %}
+                </select>
+                <select name="sashe">
+                    <option value="">All sections</option>
+                    {% for s in sections %}
+                    <option value="{{ s }}" {% if f_sashe is equalto s %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+                <select name="term">
+                    <option value="">All terms</option>
+                    <option value="1st" {% if f_term is equalto '1st' %}selected{% endif %}>1st Term</option>
+                    <option value="2nd" {% if f_term is equalto '2nd' %}selected{% endif %}>2nd Term</option>
+                    <option value="3rd" {% if f_term is equalto '3rd' %}selected{% endif %}>3rd Term</option>
+                </select>
+                <select name="zangon">
+                    <option value="">All sessions</option>
+                    {% for z in sessions_all %}
+                    <option value="{{ z }}" {% if f_zangon is equalto z %}selected{% endif %}>{{ z }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn-filter">🔍 Filter</button>
+                <a href="{{ url_for('admin_results') }}" class="btn-view">Clear</a>
+            </form>
+
             <div class="table-card">
-                <h3 style="margin-bottom:16px; font-family:'Playfair Display',serif;">All Results</h3>
+                <h3 style="margin-bottom:16px;">Results</h3>
+                {% if not an_yi_tace %}
+                <p class="no-data">Choose a student, class, section, term or session above to see results.</p>
+                {% else %}
+                <p style="font-size:13px; color:#7a8aaa; margin-bottom:8px;">Showing {{ results|length }} result(s)</p>
                 <table class="results-table">
                     <thead>
-                        <tr>
-                            <th>Student</th>
-                            <th>Subject</th>
-                            <th>CA</th>
-                            <th>Test</th>
-                            <th>Exam</th>
-                            <th>Total</th>
-                            <th>Grade</th>
-                            <th>Term</th>
-                            <th>Action</th>
-                        </tr>
+                        <tr><th>Student</th><th>Class</th><th>Section</th><th>Subject</th><th>CA1</th><th>CA2</th><th>Exam</th><th>Total</th><th>Grade</th><th>Term</th><th>Session</th><th>Action</th></tr>
                     </thead>
                     <tbody>
                         {% for r in results %}
                         <tr>
                             <td>{{ r.full_name }}</td>
+                            <td>{{ r.class_name or '-' }}</td>
+                            <td>{{ r.section or 'Older record' }}</td>
                             <td>{{ r.subject }}</td>
-                            <td>{{ r.ca_score }}</td>
-                            <td>{{ r.test_score }}</td>
+                            <td>{{ r.ca1_score }}</td>
+                            <td>{{ r.ca2_score }}</td>
                             <td>{{ r.exam_score }}</td>
                             <td><strong>{{ r.total_score }}</strong></td>
                             <td><span class="grade-badge grade-{{ r.grade }}">{{ r.grade }}</span></td>
                             <td>{{ r.term }}</td>
+                            <td>{{ r.session }}</td>
                             <td>
-                                <a href="/admin/results/delete/{{ r.id }}"
-                                    onclick="return confirm('Delete this result?')" class="btn-delete">🗑️</a>
+                                <a href="{{ url_for('admin_result_edit', id=r.id, back=back) }}" class="btn-view">✏️ Edit</a>
+                                <a href="/admin/results/delete/{{ r.id }}" onclick="return confirm('Delete this result?')" class="btn-delete">🗑️</a>
                             </td>
                         </tr>
                         {% else %}
-                        <tr>
-                            <td colspan="9" class="no-data">No results found.</td>
-                        </tr>
+                        <tr><td colspan="12" class="no-data">No results match this choice.</td></tr>
                         {% endfor %}
                     </tbody>
                 </table>
+                {% endif %}
             </div>
         </div>
     </div>
 </body>
-
 </html>
