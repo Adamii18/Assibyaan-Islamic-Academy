@@ -119,7 +119,7 @@
                 <h3 style="margin-bottom:16px; font-family:'Playfair Display',serif;">Recently Added Scores</h3>
                 <table class="results-table">
                     <thead>
-                        <tr><th>Student</th><th>Section</th><th>Subject</th><th>CA1</th><th>CA2</th><th>Exam</th><th>Total</th><th>Grade</th><th>Action</th></tr>
+                        <tr><th>Student</th><th>Section</th><th>Subject</th><th>CA1</th><th>CA2</th><th>Exam</th><th>Total</th><th>Grade</th></tr>
                     </thead>
                     <tbody>
                         {% for r in recent %}
@@ -132,10 +132,9 @@
                             <td>{{ r.exam_score }}</td>
                             <td><strong>{{ r.total_score }}</strong></td>
                             <td><span class="grade-badge grade-{{ r.grade }}">{{ r.grade }}</span></td>
-                            <td><a href="{{ url_for('teacher_result_edit', id=r.id) }}" class="btn-view">✏️ Edit</a></td>
                         </tr>
                         {% else %}
-                        <tr><td colspan="9" class="no-data">No scores added yet.</td></tr>
+                        <tr><td colspan="8" class="no-data">No scores added yet.</td></tr>
                         {% endfor %}
                     </tbody>
                 </table>
@@ -144,24 +143,23 @@
     </div>
 
     <script>
-        const playPenNurserySubjects = ["Numeracy", "Literacy", "Arkam", "Azkar", "Huruf", "Quran", "Arabia"];
-        const basicSubjects = ["Al-Quran", "Al-Hadith", "Theology", "Islamic Studies", "Arabic Language", "Al-Huruf", "Numeracy", "Literacy", "Writing", "Basic Science"];
+        // Subjects this teacher was given, per class (sent by the server)
+        const fannoniMalami = {{ fannoni_malami|tojson }};
 
         function updateSubjects() {
             const studentSelect = document.getElementById('student_select');
             const subjectSelect = document.getElementById('subject_select');
             const selectedOption = studentSelect.options[studentSelect.selectedIndex];
-            const studentClass = selectedOption.getAttribute('data-class') || '';
+            const studentClass = selectedOption ? (selectedOption.getAttribute('data-class') || '') : '';
+            const list = fannoniMalami[studentClass] || [];
 
-            let subjects = [];
-            if (studentClass.includes('Play Pen') || studentClass.includes('Nursery')) {
-                subjects = playPenNurserySubjects;
-            } else if (studentClass.includes('Basic')) {
-                subjects = basicSubjects;
+            subjectSelect.innerHTML = '';
+            if (list.length === 0) {
+                subjectSelect.innerHTML = '<option value="">No subjects assigned to you for this class</option>';
+                return;
             }
-
             subjectSelect.innerHTML = '<option value="">Select Subject</option>';
-            subjects.forEach(function (sub) {
+            list.forEach(function (sub) {
                 const opt = document.createElement('option');
                 opt.value = sub;
                 opt.textContent = sub;

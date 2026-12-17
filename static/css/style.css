@@ -2710,3 +2710,53 @@ body {
         grid-template-columns: repeat(3, 1fr);
     }
 }
+
+/* =====================================================================
+   SIDEBAR FIX  (append this block to the END of static/css/style.css)
+   1) Desktop/laptop: the sidebar stays on screen and has the same height
+      as the window while the main content scrolls.
+   2) Phone/tablet: the sidebar scrolls on its own, so Logout is always
+      reachable and stays at the bottom.
+   ===================================================================== */
+
+.dashboard-container {
+    align-items: flex-start;
+}
+
+.sidebar {
+    position: sticky !important;
+    top: 0 !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+    overflow-y: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-self: flex-start !important;
+    padding-bottom: 16px;
+}
+
+.sidebar > * {
+    flex-shrink: 0;
+}
+
+/* Logout stays at the bottom of the sidebar */
+.sidebar a[href="/logout"] {
+    margin-top: auto !important;
+    position: sticky;
+    bottom: 0;
+}
+
+/* Phone and tablet: the sidebar is a slide-out panel that scrolls */
+@media (max-width: 1024px) {
+    .sidebar {
+        position: fixed !important;
+        top: 0 !important;
+        bottom: 0 !important;
+        height: 100vh !important;
+        max-height: 100vh !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 96px;
+        z-index: 1000;
+    }
+}

@@ -1049,13 +1049,7 @@ def admin_students():
 
                     conn.start_transaction()
                     try:
-                        cursor.execute("SELECT admission_number FROM users WHERE admission_number IS NOT NULL ORDER BY id DESC LIMIT 1")
-                        last = cursor.fetchone()
-                        if last and last['admission_number']:
-                            next_num = int(last['admission_number'].split('/')[-1]) + 1
-                        else:
-                            next_num = 1
-                        admission_number = f"ASI/{datetime.now().year}/{next_num:03d}"
+                        admission_number = lamba_shiga_ta_gaba(cursor, datetime.now().year)
 
                         cursor.execute(
                             """INSERT INTO users
@@ -1084,7 +1078,7 @@ def admin_students():
                 tab = 'staff'
                 email = request.form['email']
                 role = request.form.get('role')
-                subjects = ', '.join(request.form.getlist('subjects'))
+                subjects = fannoni_daga_form(request.form)
                 phone = request.form.get('phone', '')
                 assigned_classes = ', '.join(request.form.getlist('assigned_classes'))
                 an_zaba = request.form.getlist('assigned_sections')
@@ -1100,6 +1094,8 @@ def admin_students():
                             (full_name, email, hashed.decode('utf-8'), role)
                         )
                         sabon_ma_aikaci_id = cursor.lastrowid
+                        if role == 'teacher':
+                            ajiye_fannonin_malami(cursor, sabon_ma_aikaci_id, request.form)
 
                         if role == 'teacher':
                             cursor.execute(
@@ -1230,7 +1226,7 @@ def delete_student(id):
         conn.commit()
     finally:
         conn.close()
-    return redirect(url_for('admin_students'))
+    return koma_inda_ka_zo(url_for('admin_students'))
 
 
 # ── PART B REPLACED ROUTE: admin_teacher_detail ──
@@ -1252,7 +1248,7 @@ def admin_teacher_detail(id):
             full_name = request.form['full_name']
             email = request.form['email']
             phone = request.form.get('phone', '')
-            subjects = ', '.join(request.form.getlist('subjects'))
+            subjects = fannoni_daga_form(request.form)
             qualification = request.form.get('qualification', '')
             assigned_classes = ', '.join(request.form.getlist('assigned_classes'))
             an_zaba = request.form.getlist('assigned_sections')
@@ -1264,6 +1260,8 @@ def admin_teacher_detail(id):
                 conn.start_transaction()
                 try:
                     cursor.execute("UPDATE users SET full_name = %s, email = %s WHERE id = %s", (full_name, email, id))
+                    if staff_member['role'] == 'teacher':
+                        ajiye_fannonin_malami(cursor, id, request.form)
                     if staff_member['role'] == 'teacher':
                         cursor.execute("SELECT id FROM teachers WHERE user_id = %s", (id,))
                         if cursor.fetchone():
@@ -1290,6 +1288,7 @@ def admin_teacher_detail(id):
         teacher = cursor.fetchone()
 
         return render_template('admin_teacher_detail.html',
+            fannoni_yanzu=fannoni_malami_mapping(cursor, id),
             staff_member=staff_member,
             teacher=teacher,
             success=success,
@@ -1316,6 +1315,8 @@ def admin_student_detail(id):
             jerin_sabo = karanta_sashe_da_aji(request.form)
             if not jerin_sabo or len(jerin_sabo) != len(request.form.getlist('sections')):
                 error = 'Tick at least one section and choose a class for every ticked section.'
+            elif request.form.get('admission_number', '').strip() and not re.fullmatch(r'ASI/\d{4}/\d{3}', request.form.get('admission_number', '').strip()):
+                error = 'Admission number must look like ASI/2026/012.'
             else:
                 params = [
                     request.form['full_name'],
@@ -1327,6 +1328,7 @@ def admin_student_detail(id):
                     request.form.get('address'),
                     request.form.get('admission_date') or None,
                     request.form.get('house'),
+                    request.form.get('admission_number', '').strip() or None,
                 ]
                 passport_update = ""
                 if 'passport' in request.files:
@@ -1341,7 +1343,7 @@ def admin_student_detail(id):
                 try:
                     cursor.execute(
                         "UPDATE users SET full_name=%s, age=%s, guardian_name=%s, guardian_phone=%s, "
-                        "guardian_email=%s, email=%s, address=%s, admission_date=%s, house=%s"
+                        "guardian_email=%s, email=%s, address=%s, admission_date=%s, house=%s, admission_number=COALESCE(%s, admission_number)"
                         + passport_update + " WHERE id=%s",
                         tuple(params)
                     )
@@ -1429,7 +1431,7 @@ def delete_result(id):
     cursor.execute("DELETE FROM results WHERE id = %s", (id,))
     conn.commit()
     conn.close()
-    return redirect(url_for('admin_results'))
+    return koma_inda_ka_zo(url_for('admin_results'))
 
 # Admin Fees route
 
@@ -1484,7 +1486,7 @@ def delete_fee_schedule(id):
     cursor.execute("DELETE FROM fee_schedule WHERE id = %s", (id,))
     conn.commit()
     conn.close()
-    return redirect(url_for('admin_fee_schedule'))
+    return koma_inda_ka_zo(url_for('admin_fee_schedule'))
 
 
 # Delete Fee
@@ -1497,7 +1499,7 @@ def delete_fee(id):
     cursor.execute("DELETE FROM fees WHERE id = %s", (id,))
     conn.commit()
     conn.close()
-    return redirect(url_for('admin_fees'))
+    return koma_inda_ka_zo(url_for('admin_fees'))
 
 # Admin Blog
 @app.route('/admin/blog', methods=['GET', 'POST'])
@@ -1541,7 +1543,7 @@ def delete_blog(id):
     cursor.execute("DELETE FROM blog_posts WHERE id = %s", (id,))
     conn.commit()
     conn.close()
-    return redirect(url_for('admin_blog'))
+    return koma_inda_ka_zo(url_for('admin_blog'))
 
 # Admin Blog View
 @app.route('/admin/blog/view')
@@ -1611,7 +1613,7 @@ def delete_notification(id):
     cursor.execute("DELETE FROM notifications WHERE id = %s", (id,))
     conn.commit()
     conn.close()
-    return redirect(url_for('admin_notifications'))
+    return koma_inda_ka_zo(url_for('admin_notifications'))
 
 # Admin About
 @app.route('/admin/about')
@@ -2324,7 +2326,9 @@ def teacher_scores():
             teacher_comment = request.form.get('teacher_comment', '')
             sashe = sashen_malami_da_dalibi(cursor, session['user_id'], student_id, request.form.get('section', ''))
 
-            if sashe is None:
+            if not malami_yana_koyar(cursor, session['user_id'], student_id, subject):
+                error = 'You can only enter scores for the subjects assigned to you for this class.'
+            elif sashe is None:
                 error = 'This student is in more than one section you teach. Please choose the section.'
             else:
                 grade = ('A' if total_score >= 75 else 'B' if total_score >= 65 else 'C' if total_score >= 55
@@ -2349,6 +2353,7 @@ def teacher_scores():
         recent = cursor.fetchall()
 
         return render_template('teacher_scores.html',
+            fannoni_malami=fannoni_malami_mapping(cursor, session['user_id']),
             students=students, recent=recent, success=success, error=error,
             class_filter=class_filter, section_filter=section_filter,
             name=session['full_name'], active='scores')
@@ -2510,6 +2515,88 @@ def report_card():
         number_in_class=len(rankings))
 
 # ===== STUDENT FEES: section, fee type, term and session =====
+# ===== SUBJECTS PER CLASS (teacher subjects are chosen per class) =====
+# To add a subject: write it in the right class list below, then save and push.
+PLAYPEN_NURSERY_SUBJECTS = ['Numeracy', 'Literacy', 'Arkam', 'Azkar', 'Huruf', 'Quran', 'Arabia']
+BASIC_SUBJECTS = ['Al-Quran', 'Al-Hadith', 'Theology', 'Islamic Studies', 'Arabic Language',
+                  'Al-Huruf', 'Numeracy', 'Literacy', 'Writing', 'Basic Science']
+SUBJECTS_BY_CLASS = {
+    'Play Pen 1': PLAYPEN_NURSERY_SUBJECTS, 'Play Pen 2': PLAYPEN_NURSERY_SUBJECTS,
+    'Nursery 1': PLAYPEN_NURSERY_SUBJECTS, 'Nursery 2': PLAYPEN_NURSERY_SUBJECTS,
+    'Nursery 3': PLAYPEN_NURSERY_SUBJECTS,
+    'Basic 1': BASIC_SUBJECTS, 'Basic 2': BASIC_SUBJECTS, 'Basic 3': BASIC_SUBJECTS,
+    'Basic 4': BASIC_SUBJECTS, 'Basic 5': BASIC_SUBJECTS,
+}
+
+
+@app.context_processor
+def ba_da_fannonin_aji():
+    return {'fannoni_aji': SUBJECTS_BY_CLASS}
+
+
+def _kebe_fom(aji):
+    """Form field name for one class's subject boxes, e.g. subj_Basic_1."""
+    return 'subj_' + aji.replace(' ', '_')
+
+
+def fannoni_daga_form(form):
+    """Summary text saved in teachers.subjects, e.g. 'Basic 1: Numeracy, Literacy; Nursery 1: Arkam'."""
+    sassan = []
+    for aji in form.getlist('assigned_classes'):
+        zabi = [f for f in form.getlist(_kebe_fom(aji)) if f in SUBJECTS_BY_CLASS.get(aji, [])]
+        if zabi:
+            sassan.append(f"{aji}: {', '.join(zabi)}")
+    return '; '.join(sassan)
+
+
+def ajiye_fannonin_malami(cursor, malami_id, form):
+    """Replaces this teacher's (class, subject) rows with the ticked boxes.
+    Only classes the teacher was given are saved, and only subjects of that class."""
+    cursor.execute("DELETE FROM teacher_subjects WHERE user_id = %s", (malami_id,))
+    for aji in form.getlist('assigned_classes'):
+        for f in form.getlist(_kebe_fom(aji)):
+            if f in SUBJECTS_BY_CLASS.get(aji, []):
+                cursor.execute("INSERT INTO teacher_subjects (user_id, class, subject) VALUES (%s, %s, %s)",
+                               (malami_id, aji, f))
+
+
+def fannoni_malami_mapping(cursor, malami_id):
+    """{class: [subjects]} for one teacher, used by the score page and the edit page."""
+    cursor.execute("SELECT class, subject FROM teacher_subjects WHERE user_id = %s ORDER BY class, subject",
+                   (malami_id,))
+    mapping = {}
+    for layi in cursor.fetchall():
+        mapping.setdefault(layi['class'], []).append(layi['subject'])
+    return mapping
+
+
+def malami_yana_koyar(cursor, malami_id, dalibi_id, subject):
+    """True only if the teacher was given this subject for one of the student's classes."""
+    cursor.execute(
+        "SELECT 1 AS ok FROM teacher_subjects ts JOIN student_sections ss ON ss.class = ts.class "
+        "WHERE ts.user_id = %s AND ss.student_id = %s AND ts.subject = %s",
+        (malami_id, dalibi_id, subject))
+    return cursor.fetchone() is not None
+
+
+# ===== ADMISSION NUMBERS: reuse the smallest free number of the year =====
+def lamba_shiga_ta_gaba(cursor, shekara):
+    """Returns the smallest admission number not used in this year.
+    Example: 001-011 used and 012 deleted -> the next student gets ASI/2026/012."""
+    cursor.execute("SELECT admission_number FROM users WHERE admission_number LIKE %s",
+                   (f'ASI/{shekara}/%',))
+    an_yi_amfani = set()
+    for layi in cursor.fetchall():
+        try:
+            an_yi_amfani.add(int(layi['admission_number'].split('/')[-1]))
+        except (ValueError, AttributeError):
+            pass
+    lamba = 1
+    while lamba in an_yi_amfani:
+        lamba += 1
+    return f'ASI/{shekara}/{lamba:03d}'
+
+
 # ===== SESSION LIST (automatic) =====
 FARKO_ZANGO = '2024/2025'      # the first session the school used the portal
 
@@ -2543,6 +2630,21 @@ def lissafin_zangunan(cursor):
     farko = min([int(FARKO_ZANGO[:4])] + shekaru)
     karshe = max(shekaru)
     return [f'{y}/{y + 1}' for y in range(farko, karshe + 1)]
+
+
+from urllib.parse import urlparse
+
+
+def koma_inda_ka_zo(tsoho):
+    """After an action (delete, etc.) return to the SAME page with its filters.
+    Only a page on this same site is used; otherwise the default page `tsoho` is used."""
+    ref = request.referrer
+    if ref:
+        p = urlparse(ref)
+        if p.netloc == request.host and p.path.startswith('/'):
+            return redirect(p.path + (('?' + p.query) if p.query else ''))
+    return redirect(tsoho)
+
 
 @app.route('/fees')
 def fees():

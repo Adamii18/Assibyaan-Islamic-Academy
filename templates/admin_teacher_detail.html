@@ -64,49 +64,20 @@
                 />
               </div>
               <div class="form-group">
-                <label>Subjects Teaching</label>
-                {% set subjects_now = (teacher.subjects.split(', ') if teacher
-                and teacher.subjects else []) %}
-                <div class="form-group">
-                  <label>Subjects Teaching (tick all that apply)</label>
-                  <div
-                    style="
-                      display: grid;
-                      grid-template-columns: repeat(
-                        auto-fit,
-                        minmax(170px, 1fr)
-                      );
-                      gap: 8px;
-                    "
-                  >
-                    {% for f in fannoni %}
-                    <label
-                      style="
-                        display: flex;
-                        align-items: center;
-                        gap: 8px;
-                        font-weight: 400;
-                      "
-                    >
-                      <input
-                        type="checkbox"
-                        name="subjects"
-                        value="{{ f }}"
-                        style="width: auto; padding: 0"
-                        {%
-                        if
-                        f
-                        in
-                        subjects_now
-                        %}checked{%
-                        endif
-                        %}
-                      />
-                      {{ f }}
+                <label>Subjects per class (tick what this teacher teaches in each class)</label>
+                {% for c in jerin_aji %}
+                <details style="margin-bottom:8px; background:#f8faff; border-radius:10px; padding:8px 12px;">
+                  <summary style="cursor:pointer; font-weight:600;">{{ c }}</summary>
+                  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:6px; margin-top:8px;">
+                    {% for f in fannoni_aji[c] %}
+                    <label style="display:flex; align-items:center; gap:6px; font-weight:400;">
+                      <input type="checkbox" name="subj_{{ c|replace(' ','_') }}" value="{{ f }}" style="width:auto;"
+                             {% if f in (fannoni_yanzu[c] if c in fannoni_yanzu else []) %}checked{% endif %}> {{ f }}
                     </label>
                     {% endfor %}
                   </div>
-                </div>
+                </details>
+                {% endfor %}
               </div>
             </div>
 
