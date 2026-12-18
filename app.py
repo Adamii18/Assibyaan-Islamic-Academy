@@ -1078,7 +1078,7 @@ def admin_students():
                 tab = 'staff'
                 email = request.form['email']
                 role = request.form.get('role')
-                subjects = fannoni_daga_form(request.form)
+                subjects = fannoni_daga_form(cursor, request.form)
                 phone = request.form.get('phone', '')
                 assigned_classes = ', '.join(request.form.getlist('assigned_classes'))
                 an_zaba = request.form.getlist('assigned_sections')
@@ -1153,6 +1153,7 @@ def admin_students():
         staff = cursor.fetchall()
 
         return render_template('admin_students.html',
+            fannoni=lissafin_fannoni(cursor),
             students=students,
             staff=staff,
             tab=tab,
@@ -1248,7 +1249,7 @@ def admin_teacher_detail(id):
             full_name = request.form['full_name']
             email = request.form['email']
             phone = request.form.get('phone', '')
-            subjects = fannoni_daga_form(request.form)
+            subjects = fannoni_daga_form(cursor, request.form)
             qualification = request.form.get('qualification', '')
             assigned_classes = ', '.join(request.form.getlist('assigned_classes'))
             an_zaba = request.form.getlist('assigned_sections')
@@ -1288,7 +1289,9 @@ def admin_teacher_detail(id):
         teacher = cursor.fetchone()
 
         return render_template('admin_teacher_detail.html',
+            fannoni=lissafin_fannoni(cursor),
             fannoni_yanzu=fannoni_malami_mapping(cursor, id),
+            classes_yanzu=klassen_malami(cursor, id),
             staff_member=staff_member,
             teacher=teacher,
             success=success,
@@ -2515,63 +2518,62 @@ def report_card():
         number_in_class=len(rankings))
 
 # ===== STUDENT FEES: section, fee type, term and session =====
-# ===== SUBJECTS PER CLASS (teacher subjects are chosen per class) =====
-# To add a subject: write it in the right class list below, then save and push.
-PLAYPEN_NURSERY_SUBJECTS = ['Numeracy', 'Literacy', 'Arkam', 'Azkar', 'Huruf', 'Quran', 'Arabia']
-BASIC_SUBJECTS = ['Al-Quran', 'Al-Hadith', 'Theology', 'Islamic Studies', 'Arabic Language',
-                  'Al-Huruf', 'Numeracy', 'Literacy', 'Writing', 'Basic Science']
-SUBJECTS_BY_CLASS = {
-    'Play Pen 1': PLAYPEN_NURSERY_SUBJECTS, 'Play Pen 2': PLAYPEN_NURSERY_SUBJECTS,
-    'Nursery 1': PLAYPEN_NURSERY_SUBJECTS, 'Nursery 2': PLAYPEN_NURSERY_SUBJECTS,
-    'Nursery 3': PLAYPEN_NURSERY_SUBJECTS,
-    'Basic 1': BASIC_SUBJECTS, 'Basic 2': BASIC_SUBJECTS, 'Basic 3': BASIC_SUBJECTS,
-    'Basic 4': BASIC_SUBJECTS, 'Basic 5': BASIC_SUBJECTS,
-}
+# ===== SUBJECTS: school list (database) and each teacher's subjects PER CLASS =====
+def lissafin_fannoni(cursor):
+    """All subjects of the school, sorted A to Z."""
+    cursor.execute("SELECT name FROM school_subjects")
+    return sorted((layi['name'] for layi in cursor.fetchall()), key=lambda s: s.lower())
 
 
-@app.context_processor
-def ba_da_fannonin_aji():
-    return {'fannoni_aji': SUBJECTS_BY_CLASS}
-
-
-def _kebe_fom(aji):
+def _kebe_aji(aji):
     """Form field name for one class's subject boxes, e.g. subj_Basic_1."""
     return 'subj_' + aji.replace(' ', '_')
 
 
-def fannoni_daga_form(form):
-    """Summary text saved in teachers.subjects, e.g. 'Basic 1: Numeracy, Literacy; Nursery 1: Arkam'."""
+def fannoni_daga_form(cursor, form):
+    """Short text saved in teachers.subjects, e.g. 'Basic 1: Numeracy; Nursery 1: Arqam'."""
+    masu = set(lissafin_fannoni(cursor))
     sassan = []
-    for aji in form.getlist('assigned_classes'):
-        zabi = [f for f in form.getlist(_kebe_fom(aji)) if f in SUBJECTS_BY_CLASS.get(aji, [])]
+    for aji in dict.fromkeys(form.getlist('assigned_classes')):
+        zabi = [f for f in dict.fromkeys(form.getlist(_kebe_aji(aji))) if f in masu]
         if zabi:
             sassan.append(f"{aji}: {', '.join(zabi)}")
     return '; '.join(sassan)
 
 
 def ajiye_fannonin_malami(cursor, malami_id, form):
-    """Replaces this teacher's (class, subject) rows with the ticked boxes.
-    Only classes the teacher was given are saved, and only subjects of that class."""
+    """Saves the subjects the admin ticked for each class the teacher was given."""
+    masu = set(lissafin_fannoni(cursor))
     cursor.execute("DELETE FROM teacher_subjects WHERE user_id = %s", (malami_id,))
-    for aji in form.getlist('assigned_classes'):
-        for f in form.getlist(_kebe_fom(aji)):
-            if f in SUBJECTS_BY_CLASS.get(aji, []):
+    for aji in dict.fromkeys(form.getlist('assigned_classes')):
+        for f in dict.fromkeys(form.getlist(_kebe_aji(aji))):
+            if f in masu:
                 cursor.execute("INSERT INTO teacher_subjects (user_id, class, subject) VALUES (%s, %s, %s)",
                                (malami_id, aji, f))
 
 
 def fannoni_malami_mapping(cursor, malami_id):
-    """{class: [subjects]} for one teacher, used by the score page and the edit page."""
-    cursor.execute("SELECT class, subject FROM teacher_subjects WHERE user_id = %s ORDER BY class, subject",
-                   (malami_id,))
+    """{class: [subjects]} for one teacher, only subjects still in the school list, sorted."""
+    cursor.execute(
+        "SELECT ts.class, ts.subject FROM teacher_subjects ts JOIN school_subjects ss ON ss.name = ts.subject "
+        "WHERE ts.user_id = %s", (malami_id,))
     mapping = {}
     for layi in cursor.fetchall():
         mapping.setdefault(layi['class'], []).append(layi['subject'])
+    for aji in mapping:
+        mapping[aji].sort(key=lambda s: s.lower())
     return mapping
 
 
+def klassen_malami(cursor, malami_id):
+    """The classes the admin gave this teacher."""
+    cursor.execute("SELECT assigned_classes FROM teachers WHERE user_id = %s", (malami_id,))
+    layi = cursor.fetchone() or {}
+    return [c.strip() for c in (layi.get('assigned_classes') or '').split(',') if c.strip()]
+
+
 def malami_yana_koyar(cursor, malami_id, dalibi_id, subject):
-    """True only if the teacher was given this subject for one of the student's classes."""
+    """True only if the teacher teaches this subject in one of the student's classes."""
     cursor.execute(
         "SELECT 1 AS ok FROM teacher_subjects ts JOIN student_sections ss ON ss.class = ts.class "
         "WHERE ts.user_id = %s AND ss.student_id = %s AND ts.subject = %s",
@@ -2849,6 +2851,43 @@ def _gyara_sakamako(id, role, back):
 
     return render_template('score_edit.html', r=sakamako, role=role, back=back,
                            error=error, success=success, active='results' if role == 'admin' else 'scores')
+
+# ===== ADMIN: add or remove subjects of the school =====
+@app.route('/admin/subjects', methods=['GET', 'POST'])
+def admin_subjects():
+    if 'user_id' not in session or session['role'] != 'admin':
+        return redirect(url_for('login'))
+
+    conn = get_connection()
+    try:
+        cursor = conn.cursor(dictionary=True)
+        success = None
+        error = None
+        if request.method == 'POST':
+            aiki = request.form.get('action', '')
+            if aiki == 'add':
+                sunan = ' '.join(request.form.get('name', '').split())
+                if not sunan or len(sunan) > 60:
+                    error = 'Type the subject name (up to 60 letters).'
+                else:
+                    cursor.execute("SELECT 1 AS ok FROM school_subjects WHERE LOWER(name) = LOWER(%s)", (sunan,))
+                    if cursor.fetchone():
+                        error = f'"{sunan}" is already in the list.'
+                    else:
+                        cursor.execute("INSERT INTO school_subjects (name) VALUES (%s)", (sunan,))
+                        conn.commit()
+                        success = f'"{sunan}" added. It now appears in the staff forms.'
+            elif aiki == 'delete':
+                sunan = request.form.get('name', '')
+                cursor.execute("DELETE FROM teacher_subjects WHERE subject = %s", (sunan,))
+                cursor.execute("DELETE FROM school_subjects WHERE name = %s", (sunan,))
+                conn.commit()
+                success = f'"{sunan}" removed from the list and from every teacher.'
+        return render_template('admin_subjects.html',
+            subjects=lissafin_fannoni(cursor), success=success, error=error, active='subjects')
+    finally:
+        conn.close()
+
 
 if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0', port=5000)

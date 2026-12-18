@@ -143,27 +143,30 @@
     </div>
 
     <script>
-        // Subjects this teacher was given, per class (sent by the server)
-        const fannoniMalami = {{ fannoni_malami|tojson }};
+        // Subjects this teacher teaches, per class (sent by the server)
+        const mySubjectsByClass = {{ fannoni_malami|tojson }};
 
         function updateSubjects() {
             const studentSelect = document.getElementById('student_select');
             const subjectSelect = document.getElementById('subject_select');
-            const selectedOption = studentSelect.options[studentSelect.selectedIndex];
-            const studentClass = selectedOption ? (selectedOption.getAttribute('data-class') || '') : '';
-            const list = fannoniMalami[studentClass] || [];
-
+            const opt = studentSelect.options[studentSelect.selectedIndex];
+            const studentClass = opt ? (opt.getAttribute('data-class') || '') : '';
+            const list = mySubjectsByClass[studentClass] || [];
             subjectSelect.innerHTML = '';
+            if (!studentClass) {
+                subjectSelect.innerHTML = '<option value="">Select Student First</option>';
+                return;
+            }
             if (list.length === 0) {
                 subjectSelect.innerHTML = '<option value="">No subjects assigned to you for this class</option>';
                 return;
             }
             subjectSelect.innerHTML = '<option value="">Select Subject</option>';
             list.forEach(function (sub) {
-                const opt = document.createElement('option');
-                opt.value = sub;
-                opt.textContent = sub;
-                subjectSelect.appendChild(opt);
+                const o = document.createElement('option');
+                o.value = sub;
+                o.textContent = sub;
+                subjectSelect.appendChild(o);
             });
         }
     </script>

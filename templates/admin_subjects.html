@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assibyaan Islamic Academy - Subjects</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="admin">
+    <div class="dashboard-container">
+        {% include 'admin_sidebar.html' %}
+        <div class="main-content">
+            <div class="topbar">
+                <h1>📚 School Subjects</h1>
+                <div class="user-badge">ADMIN</div>
+            </div>
+
+            {% if success %}<div class="alert alert-success">{{ success }}</div>{% endif %}
+            {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+
+            <div class="admin-form-card">
+                <h3>➕ Add a subject</h3>
+                <form method="POST" action="{{ url_for('admin_subjects') }}">
+                    <input type="hidden" name="action" value="add">
+                    <div class="form-group">
+                        <label>Subject name</label>
+                        <input type="text" name="name" placeholder="e.g Hifdh" maxlength="60" required>
+                    </div>
+                    <button type="submit" class="btn-primary">💾 Add Subject</button>
+                </form>
+                <p style="font-size:12px; color:#7a8aaa; margin-top:10px;">The new subject appears at once in the staff forms and the score page.</p>
+            </div>
+
+            <div class="table-card">
+                <h3 style="margin-bottom:16px;">All subjects ({{ subjects|length }}), A to Z</h3>
+                <table class="results-table">
+                    <thead><tr><th>#</th><th>Subject</th><th>Action</th></tr></thead>
+                    <tbody>
+                        {% for s in subjects %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ s }}</td>
+                            <td>
+                                <form method="POST" action="{{ url_for('admin_subjects') }}" style="display:inline;"
+                                      onsubmit="return confirm('Remove this subject from the list AND from every teacher who teaches it?');">
+                                    <input type="hidden" name="action" value="delete">
+                                    <input type="hidden" name="name" value="{{ s }}">
+                                    <button type="submit" class="btn-delete">🗑️ Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

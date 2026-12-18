@@ -32,7 +32,7 @@
           >
           <a
             href="/admin/students?tab=staff"
-            class="category-btn {% if tab == 'staff' %}active{% endif %}"
+            class="category-btn {% if tab is equalto 'staff' %}active{% endif %}"
             >🧑‍🏫 Staff</a
           >
         </div>
@@ -174,21 +174,21 @@
           <select name="aji">
             <option value="">All Classes</option>
             {% for c in jerin_aji %}
-            <option value="{{ c }}" {% if ajin_da_aka_zaba == c %}selected{% endif %}>{{ c }}</option>
+            <option value="{{ c }}" {% if ajin_da_aka_zaba is equalto c %}selected{% endif %}>{{ c }}</option>
             {% endfor %}
           </select>
 
           <select name="sashe">
             <option value="">All Sections</option>
             {% for s in jerin_sashe %}
-            <option value="{{ s }}" {% if sashen_da_aka_zaba == s %}selected{% endif %}>{{ s }}</option>
+            <option value="{{ s }}" {% if sashen_da_aka_zaba is equalto s %}selected{% endif %}>{{ s }}</option>
             {% endfor %}
           </select>
 
           <select name="shekara">
             <option value="">All Years</option>
             {% for y in shekarun_shiga %}
-            <option value="{{ y }}" {% if shekarar_da_aka_zaba|string == y|string %}selected{% endif %}>{{ y }}</option>
+            <option value="{{ y }}" {% if shekarar_da_aka_zaba|string is equalto y|string %}selected{% endif %}>{{ y }}</option>
             {% endfor %}
           </select>
 
@@ -312,12 +312,21 @@
             </div>
 
             <div class="form-group">
-              <label>Subjects per class (open a class and tick its subjects)</label>
+              <label>Phone</label>
+              <input type="text" name="phone" placeholder="e.g 08012345678" />
+            </div>
+
+            <div class="form-group">
+              <label>Classes given to this teacher, and the subjects he teaches in each class</label>
+              <p style="font-size:12px; color:#7a8aaa; margin-bottom:8px;">Open a class to see all the school subjects. Tick the class to give it to the teacher, then tick the subjects he teaches in it.</p>
               {% for c in jerin_aji %}
               <details style="margin-bottom:8px; background:#f8faff; border-radius:10px; padding:8px 12px;">
                 <summary style="cursor:pointer; font-weight:600;">{{ c }}</summary>
-                <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:6px; margin-top:8px;">
-                  {% for f in fannoni_aji[c] %}
+                <label style="display:flex; align-items:center; gap:6px; margin:8px 0; font-weight:600;">
+                  <input type="checkbox" name="assigned_classes" value="{{ c }}" style="width:auto;"> Give {{ c }} to this teacher
+                </label>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:6px;">
+                  {% for f in fannoni %}
                   <label style="display:flex; align-items:center; gap:6px; font-weight:400;">
                     <input type="checkbox" name="subj_{{ c|replace(' ','_') }}" value="{{ f }}" style="width:auto;"> {{ f }}
                   </label>
@@ -325,33 +334,6 @@
                 </div>
               </details>
               {% endfor %}
-              <p style="font-size:12px; color:#7a8aaa;">Tick the class under Assigned Classes too. Only the subjects of ticked classes are saved.</p>
-            </div>
-
-            <div class="form-group">
-              <label>Phone</label>
-              <input type="text" name="phone" placeholder="e.g 08012345678" />
-            </div>
-
-            <div class="form-group">
-              <label>Assigned Classes (hold Ctrl/Cmd to select multiple)</label>
-              <select
-                name="assigned_classes"
-                multiple
-                size="6"
-                style="width: 100%; padding: 10px"
-              >
-                <option value="Play Pen 1">Play Pen 1</option>
-                <option value="Play Pen 2">Play Pen 2</option>
-                <option value="Nursery 1">Nursery 1</option>
-                <option value="Nursery 2">Nursery 2</option>
-                <option value="Nursery 3">Nursery 3</option>
-                <option value="Basic 1">Basic 1</option>
-                <option value="Basic 2">Basic 2</option>
-                <option value="Basic 3">Basic 3</option>
-                <option value="Basic 4">Basic 4</option>
-                <option value="Basic 5">Basic 5</option>
-              </select>
             </div>
 
             <div class="form-row">
