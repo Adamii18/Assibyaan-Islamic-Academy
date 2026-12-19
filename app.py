@@ -1084,8 +1084,8 @@ def admin_students():
                 an_zaba = request.form.getlist('assigned_sections')
                 assigned_sections = ', '.join(sashe for sashe in JERIN_SASHE if sashe in an_zaba)
 
-                if role == 'teacher' and not assigned_sections:
-                    error = 'Choose at least one section for the teacher.'
+                if role == 'teacher' and not assigned_classes:
+                    error = 'Give the teacher at least one class and the subjects he teaches in it.'
                 else:
                     conn.start_transaction()
                     try:
@@ -1255,8 +1255,8 @@ def admin_teacher_detail(id):
             an_zaba = request.form.getlist('assigned_sections')
             assigned_sections = ', '.join(sashe for sashe in JERIN_SASHE if sashe in an_zaba)
 
-            if staff_member['role'] == 'teacher' and not assigned_sections:
-                error = 'Choose at least one section for the teacher.'
+            if staff_member['role'] == 'teacher' and not assigned_classes:
+                error = 'Give the teacher at least one class and the subjects he teaches in it.'
             else:
                 conn.start_transaction()
                 try:
